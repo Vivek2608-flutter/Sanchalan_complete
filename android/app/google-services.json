@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "514456533210",
+    "project_id": "sanchalan-5e3d9",
+    "storage_bucket": "sanchalan-5e3d9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514456533210:android:a255616e83e4f24f0a0de3",
+        "android_client_info": {
+          "package_name": "com.flutter.qtloads_sanchalan"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCvn_-d2y3UwXTQpxT3Q7MoRzHG0KflNEA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514456533210:android:be7501f2d2c525020a0de3",
+        "android_client_info": {
+          "package_name": "com.sanchalan.sanchalan"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCvn_-d2y3UwXTQpxT3Q7MoRzHG0KflNEA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

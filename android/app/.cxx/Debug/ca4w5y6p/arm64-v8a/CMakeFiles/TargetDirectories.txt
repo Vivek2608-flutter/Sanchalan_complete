@@ -1,0 +1,2 @@
+C:/Users/vivek/Sanchalan-Live/Live/qtloads_bms_Live/qtloads_bms/android/app/.cxx/Debug/ca4w5y6p/arm64-v8a/CMakeFiles/edit_cache.dir
+C:/Users/vivek/Sanchalan-Live/Live/qtloads_bms_Live/qtloads_bms/android/app/.cxx/Debug/ca4w5y6p/arm64-v8a/CMakeFiles/rebuild_cache.dir
