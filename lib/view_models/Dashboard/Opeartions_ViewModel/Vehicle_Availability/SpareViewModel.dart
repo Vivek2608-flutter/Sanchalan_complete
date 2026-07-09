@@ -2,7 +2,9 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart' as http;
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../../../Utils/api_error_utils.dart';
 import '../../../../models/Dashboard/Operations_Model/Vehicle_Availability_Model/SpareModel.dart';
 import '../../../../services/api_service.dart';
 
@@ -37,7 +39,8 @@ class SpareViewModel extends ChangeNotifier {
         fetchVehicleData("fleetcount"),
       ]);
     } catch (e) {
-      errorMessage = 'Failed to fetch data: $e';
+      // errorMessage = 'Failed to fetch data: $e';
+      errorMessage = e.toString().replaceFirst('Exception: ', '');
     }
 
     isLoading = false;
@@ -84,7 +87,14 @@ class SpareViewModel extends ChangeNotifier {
       }
     } catch (e, stackTrace) {
       print("Error fetching $type: $e\n$stackTrace");
+
       _clearVehicleDataByType(type);
+      // Set user-friendly error message
+      final message = e is DioException
+          ? ApiErrorUtils.handleDioError(e)
+          : e.toString().replaceFirst('Exception: ', '');
+      errorMessage = "Failed to fetch $type data: $message";
+
     }
 
     notifyListeners();
@@ -93,7 +103,8 @@ class SpareViewModel extends ChangeNotifier {
 
 
   Future<void> fetchSpareDetails(String date) async {
-    isLoading = true;
+    isLoading = false;
+    //isLoading = true;
     notifyListeners();
 
     final queryParams = {
@@ -110,7 +121,9 @@ class SpareViewModel extends ChangeNotifier {
       );
 
       print("Response for sparedetails: $response");
-
+      print(" spareDetails count....: ${spareDetails.length}");
+      print(" spareDetails data.....: $spareDetails");
+      
       if (response is Map<String, dynamic> && response['status'] == 'success') {
         if (response['message'] is List) {
           spareDetails = List<Map<String, dynamic>>.from(response['message']);
@@ -127,7 +140,12 @@ class SpareViewModel extends ChangeNotifier {
     } catch (e, stackTrace) {
       print("Error fetching spare details: $e\n$stackTrace");
       spareDetails = [];
-      errorMessage = 'An error occurred: $e';
+      // errorMessage = 'An error occurred: $e';
+      final message = e is DioException
+          ? ApiErrorUtils.handleDioError(e)
+          : e.toString().replaceFirst('Exception: ', '');
+      errorMessage = "Failed to fetch spare details: $message";
+
     }
 
     isLoading = false;
@@ -171,7 +189,11 @@ class SpareViewModel extends ChangeNotifier {
     } catch (e, stackTrace) {
       print("Error fetching spare Reasons: $e\n$stackTrace");
       spareReason = [];
-      errorMessage = 'An error occurred: $e';
+      // errorMessage = 'An error occurred: $e';
+      final message = e is DioException
+          ? ApiErrorUtils.handleDioError(e)
+          : e.toString().replaceFirst('Exception: ', '');
+      errorMessage = "Failed to fetch spare reasons: $message";
     }
 
     isLoading = false;
@@ -310,7 +332,16 @@ class SpareViewModel extends ChangeNotifier {
       }
     } catch (e, stackTrace) {
       print("Error during $action: $e\n$stackTrace");
-      throw Exception("Failed to $action: $e");
+      // throw Exception("Failed to $action: $e");
+      final message = e is DioException
+          ? ApiErrorUtils.handleDioError(e)
+          : e.toString().replaceFirst('Exception: ', '');
+      errorMessage = "Failed to $action vehicles: $message";
+
+      notifyListeners();
+
+      // Optionally rethrow if you want upstream handling
+      throw Exception(errorMessage);
     }
 
     isLoading = false;

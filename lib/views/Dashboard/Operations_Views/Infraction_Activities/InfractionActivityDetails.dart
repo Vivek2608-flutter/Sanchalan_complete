@@ -3,11 +3,13 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:qtloads_sanchalan/Utils/CommonAppBar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../Utils/size_config.dart';
 import '../../../../models/Dashboard/Operations_Model/InfractionModel/InfractionDetailsModel.dart';
 import '../../../../services/api_service.dart';
 import '../../../../services/globalImageEditorplus.dart';
+import '../../../../services/globalImageEditorplusNew.dart';
 import '../../../../view_models/Dashboard/Opeartions_ViewModel/Infraction_Activity/InfractionActivityViewModel.dart';
 import '../../../../view_models/Dashboard/Opeartions_ViewModel/Infraction_Activity/InfractionDetailsViewModel.dart';
 import '../../../../widgets/multicolor_loader.dart';
@@ -15,17 +17,46 @@ import '../../../../widgets/multicolor_loader.dart';
 class InfractionActivityDetails extends StatefulWidget {
   final String vehicleNumber;
 
-  InfractionActivityDetails({Key? key, required this.vehicleNumber}) : super(key: key);
+  InfractionActivityDetails({Key? key, required this.vehicleNumber})
+      : super(key: key);
 
   @override
-  _InfractionActivityDetailsState createState() => _InfractionActivityDetailsState();
+  _InfractionActivityDetailsState createState() =>
+      _InfractionActivityDetailsState();
 }
 
 class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
   String? selectedDriver;
   List<DutyDetail> dutyList = [];
+  Map<int, DateTime> dutyTimes = {};
   DutyDetail? selectedDuty;
-  Map<String, Uint8List?> incidentPreviews = {};
+//==========select time add============
+  DateTime? selectedTime; // 🔽 ADDED
+  int? selectedOption = 1;
+
+  bool isToday(DateTime? date) {
+    if (date == null) return false;
+    final now = DateTime.now();
+    return date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day;
+  }
+
+  void _onDateChanged(DateTime date) {
+    setState(() {
+      selectedDate = date;
+
+      if (!isToday(date)) {
+        // Back date → reset sab
+        selectedOption = null;
+        selectedTime = null;
+      } else {
+        // Today → radio hide aur current time show
+        selectedOption = null;
+        selectedTime = DateTime.now();
+      }
+    });
+  }
 
   DateTime? selectedDate;
   int? project;
@@ -33,6 +64,7 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
   List<dynamic> selectedIncidents = [];
   Map<String, List<String>> incidentImages = {};
   Map<String, String> incidentRemarks = {};
+  Map<String, String> incidentTimes = {};
   bool isSubmitting = false;
 
   TextEditingController searchController = TextEditingController();
@@ -42,18 +74,15 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
   FocusNode _remarksFocusNode = FocusNode();
   String remarks = "";
 
-
   ///new running code
-
 
   Map<String, bool> isImageProcessing = {};
   Map<String, String> incidentPaths = {};
 
-
   @override
   void initState() {
     super.initState();
-
+    selectedTime = DateTime.now();
   }
 
   @override
@@ -62,44 +91,180 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
     _remarksFocusNode.dispose();
     super.dispose();
   }
-
   Future<void> _selectDate(BuildContext context) async {
+    final now = DateTime.now();
+
+    final allowedDate = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(const Duration(days: 3));
+
     DateTime? pickedDate = await showDatePicker(
       context: context,
-      initialDate: selectedDate ?? DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
+      initialDate: selectedDate ?? now,
+      firstDate: allowedDate, // Sirf last 3 days select honge
+      lastDate: now,
     );
 
-    if (pickedDate != null && pickedDate != selectedDate) {
+    if (pickedDate == null) return;
+
+    _onDateChanged(pickedDate);
+
+    setState(() {
+      dutyList = [];
+      selectedDuty = null;
+      showIncidentList = false;
+    });
+
+    String formattedDate =
+    DateFormat("yyyy-MM-dd").format(selectedDate!);
+
+    final viewModel =
+    Provider.of<InfractionDetailsViewModel>(
+      context,
+      listen: false,
+    );
+
+    await viewModel.fetchInfractionDetails(
+      widget.vehicleNumber,
+      formattedDate,
+    );
+
+    if (viewModel.infractionDetails?.depotDetail != null) {
       setState(() {
-        selectedDate = pickedDate;
-        dutyList = []; // No hardcoded "N/A"
-        selectedDuty = null;
-        showIncidentList = false;
-      });
-
-      String formattedDate = DateFormat("yyyy-MM-dd").format(selectedDate!);
-      final viewModel = Provider.of<InfractionDetailsViewModel>(context, listen: false);
-
-      await viewModel.fetchInfractionDetails(widget.vehicleNumber, formattedDate);
-
-      if (viewModel.infractionDetails?.depotDetail != null) {
-        setState(() {
-          project = viewModel.infractionDetails!.depotDetail!.project;
-        });
-      }
-
-      setState(() {
-        dutyList = viewModel.infractionDetails?.dutyDetail ?? [];
+        project =
+            viewModel.infractionDetails!.depotDetail!.project;
       });
     }
+
+    setState(() {
+      dutyList =
+          viewModel.infractionDetails?.dutyDetail ?? [];
+    });
   }
 
+  /// ---------------- Manual Time Picker UI ----------------
+  Widget _buildManualTimePicker(String incidentKey) {
+    final bool isCurrentDate = isToday(selectedDate);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildTitle("Manual Time"),
+        StatefulBuilder(builder: (context, setState) {
+          return Card(
+            child: ListTile(
+              leading: const Icon(Icons.access_time, color: Color(0xFF00559D)),
+              title: Text(
+                selectedTime == null
+                    ? "Select Time"
+                    : DateFormat("hh:mm a").format(selectedTime!),
+              ),
+              onTap: (!isCurrentDate && selectedDate != null)
+                  ? () async {
+                final TimeOfDay? picked = await showTimePicker(
+                  context: context,
+                  initialTime: selectedTime != null
+                      ? TimeOfDay.fromDateTime(selectedTime!)
+                      : TimeOfDay.now(),
+                );
+                if (picked != null) {
+                  print("JyotiTest");
+                  final DateTime newTime = DateTime(
+                    selectedDate!.year,
+                    selectedDate!.month,
+                    selectedDate!.day,
+                    picked.hour,
+                    picked.minute,
+                  );
+                  setState(() {
+                    selectedTime = newTime;
+                    incidentTimes[incidentKey] =
+                        DateFormat("yyyy-MM-dd HH:mm:ss").format(newTime);
+                  });
+                }
+              }
+                  : null,
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+//================= Radio date ager back hoga to show hoga today date hoga to hide ho jayega====================
+  Widget _buildRadioRow() {
+    // Hide for today, show only for past dates
+    if (selectedDate == null || isToday(selectedDate)) {
+      return const SizedBox();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildTitle("Time Selection For Backdate Infraction"),
+        SizedBox(height: SizeConfig.adaptiveHeight(6.0)),
+        Row(
+          children: [
+            Expanded(
+              child: RadioListTile<int>(
+                title: const Text('Same Time For All Points'),
+                value: 1,
+                groupValue: selectedOption,
+                onChanged: (value) {
+                  setState(() {
+                    selectedOption = value;
+                    selectedTime = null; // radio change → time clear
+                  });
+                },
+                controlAffinity: ListTileControlAffinity.leading,
+              ),
+            ),
+            Expanded(
+              child: RadioListTile<int>(
+                title: const Text('Different Time'),
+                value: 2,
+                groupValue: selectedOption,
+                onChanged: (value) {
+                  setState(() {
+                    dutyTimes.clear();
+                    selectedOption = value;
+                    selectedTime = null;
+                  });
+                },
+                controlAffinity: ListTileControlAffinity.leading,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 
   void _showBottomSheet(Map<String, dynamic> incident) {
     final incidentKey = incident["incident"];
-    final remarksController = TextEditingController(text: incidentRemarks[incidentKey] ?? "");
+    final remarksController =
+    TextEditingController(text: incidentRemarks[incidentKey] ?? "");
+
+    // Today: current time save karo
+    if (isToday(selectedDate)) {
+      final now = DateTime.now();
+      incidentTimes[incidentKey] =
+          DateFormat("yyyy-MM-dd HH:mm:ss").format(now);
+      selectedTime = now;
+    }
+
+    // Same time mode: sirf tab apply karo jab user ne
+    // manually time pick kiya ho (selectedTime != null)
+    // aur ye incident ka time pehle se set NAHI hai
+    if (!isToday(selectedDate) &&
+        selectedOption == 1 &&
+        selectedTime != null &&
+        incidentTimes[incidentKey] == null) {
+      // ← ye check add karo
+      incidentTimes[incidentKey] =
+          DateFormat("yyyy-MM-dd HH:mm:ss").format(selectedTime!);
+    }
 
     showModalBottomSheet(
       context: context,
@@ -108,154 +273,156 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
         return StatefulBuilder(
           builder: (context, setModalState) {
             return Padding(
-              padding: EdgeInsets.all(SizeConfig.adaptiveHeight(16.0)),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text("Add Evidence Image",
-                      style: TextStyle(
-                          fontSize: SizeConfig.adaptiveFontSize(18.0),
-                          fontWeight: FontWeight.bold,
-                          color: Colors.teal)),
-                  SizedBox(height: SizeConfig.adaptiveHeight(10.0)),
-                  Text(incidentKey,
-                      style: TextStyle(
-                          fontSize: SizeConfig.adaptiveFontSize(16.0),
-                          fontWeight: FontWeight.bold)),
-                  SizedBox(height: SizeConfig.adaptiveHeight(10.0)),
+              padding: EdgeInsets.only(
+                left: SizeConfig.adaptiveHeight(16.0),
+                right: SizeConfig.adaptiveHeight(16.0),
+                top: SizeConfig.adaptiveHeight(16.0),
+                bottom: MediaQuery.of(context).viewInsets.bottom +
+                    SizeConfig.adaptiveHeight(16.0),
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text("Add Evidence Image",
+                        style: TextStyle(
+                            fontSize: SizeConfig.adaptiveFontSize(18.0),
+                            fontWeight: FontWeight.bold,
+                            color: Colors.teal)),
+                    SizedBox(height: SizeConfig.adaptiveHeight(10.0)),
+                    Text(incidentKey,
+                        style: TextStyle(
+                            fontSize: SizeConfig.adaptiveFontSize(16.0),
+                            fontWeight: FontWeight.bold)),
+                    SizedBox(height: SizeConfig.adaptiveHeight(10.0)),
+                    if (incidentImages[incidentKey]?.isNotEmpty ?? false)
+                      SizedBox(
+                        height: SizeConfig.adaptiveHeight(120.0),
+                        child: ListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: incidentImages[incidentKey]?.length ?? 0,
+                          itemBuilder: (context, index) {
+                            final imageId = incidentImages[incidentKey]![index];
 
-                  if (incidentImages[incidentKey]?.isNotEmpty ?? false)
-                    SizedBox(
-                      height: SizeConfig.adaptiveHeight(120.0),
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: incidentImages[incidentKey]?.length ?? 0,
-                        itemBuilder: (context, index) {
-                          final imageId = incidentImages[incidentKey]![index];
-                          final preview = incidentPreviews[imageId];
-
-                          return Stack(
-                            alignment: Alignment.topRight,
-                            children: [
-                              Padding(
-                                padding: EdgeInsets.all(SizeConfig.adaptiveHeight(5.0)),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(8.0)),
-                                  child: preview != null
-                                      ? Image.memory(
-                                    preview,
-                                    key: ValueKey(imageId),
-                                    width: SizeConfig.adaptiveWidth(100.0),
-                                    height: SizeConfig.adaptiveHeight(100.0),
-                                    fit: BoxFit.cover,
-                                  )
-                                      : Container(
-                                    width: SizeConfig.adaptiveWidth(100.0),
-                                    height: SizeConfig.adaptiveHeight(100.0),
-                                    color: Colors.grey[300],
+                            return Stack(
+                              alignment: Alignment.topRight,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.all(
+                                      SizeConfig.adaptiveHeight(5.0)),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(
+                                        SizeConfig.adaptiveRadius(8.0)),
+                                    child: Image.file(
+                                      File(incidentPaths[imageId]!),
+                                      key: ValueKey(imageId),
+                                      width: SizeConfig.adaptiveWidth(100.0),
+                                      height: SizeConfig.adaptiveHeight(100.0),
+                                      fit: BoxFit.cover,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Positioned(
-                                right: SizeConfig.adaptiveWidth(0.0),
-                                top: SizeConfig.adaptiveHeight(0.0),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    setModalState(() {
-                                      incidentImages[incidentKey]?.removeAt(index);
-                                      incidentPreviews.remove(imageId);
-                                    });
-                                  },
-                                  child: CircleAvatar(
-                                    radius: SizeConfig.adaptiveRadius(12.0),
-                                    backgroundColor: Colors.red,
-                                    child: Icon(Icons.close,
-                                        size: SizeConfig.adaptiveFontSize(14.0),
-                                        color: Colors.white),
+                                Positioned(
+                                  right: SizeConfig.adaptiveWidth(0.0),
+                                  top: SizeConfig.adaptiveHeight(0.0),
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      setModalState(() {
+                                        incidentImages[incidentKey]
+                                            ?.removeAt(index);
+                                        incidentPaths.remove(imageId);
+                                      });
+                                    },
+                                    child: CircleAvatar(
+                                      radius: SizeConfig.adaptiveRadius(12.0),
+                                      backgroundColor: Colors.red,
+                                      child: Icon(Icons.close,
+                                          size:
+                                          SizeConfig.adaptiveFontSize(14.0),
+                                          color: Colors.white),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          );
-                        },
+                              ],
+                            );
+                          },
+                        ),
                       ),
-                    ),
+                    SizedBox(height: SizeConfig.adaptiveHeight(10.0)),
+                    ElevatedButton.icon(
+                      onPressed: () async {
+                        showDialog(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (_) =>
+                          const Center(child: CircularProgressIndicator()),
+                        );
 
-                  SizedBox(height: SizeConfig.adaptiveHeight(10.0)),
+                        final result = await GlobalImageEditorPlusNew
+                            .pickAndEditImageAsync(context);
 
-                  ElevatedButton.icon(
-                    onPressed: () async {
-                      showDialog(
-                        context: context,
-                        barrierDismissible: false,
-                        builder: (_) => const Center(child: CircularProgressIndicator()),
-                      );
+                        if (mounted) Navigator.of(context).pop();
 
-                      final result = await GlobalImageEditorPlus.pickAndEditImageAsync(context);
+                        if (result != null && mounted) {
+                          final String tempId =
+                          DateTime.now().millisecondsSinceEpoch.toString();
+                          final String imagePath =
+                          result['path']; // ✅ This should never be null
 
-                      if (mounted) Navigator.of(context).pop();
+                          setModalState(() {
+                            incidentImages
+                                .putIfAbsent(incidentKey, () => [])
+                                .add(tempId);
 
-                      // final result = await GlobalImageEditorPlus.pickAndEditImageAsync(context);
-
-                      if (result != null && mounted) {
-                        final String tempId = DateTime.now().millisecondsSinceEpoch.toString();
-                        final String imagePath = result['path']; // ✅ This should never be null
-
-                        final Uint8List preview = await GlobalImageEditorPlus.loadImageBytes(imagePath);
-
-                        setModalState(() {
-                          incidentImages.putIfAbsent(incidentKey, () => []).add(tempId);
-                          incidentPreviews[tempId] = preview;
-
-                          incidentPaths[tempId] = imagePath; // ✅ Make sure this line is here and `imagePath` is correct
-                        });
-                      }
-
-                    },
-                    icon: const Icon(Icons.add, color: Colors.white),
-                    label: const Text("Add Image"),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
-                      foregroundColor: Colors.white,
-                    ),
-                  ),
-
-                  SizedBox(height: SizeConfig.adaptiveHeight(10.0)),
-
-                  TextField(
-                    controller: remarksController,
-                    decoration: const InputDecoration(
-                      labelText: "Add Remarks (Optional)",
-                      border: OutlineInputBorder(),
-                    ),
-                    maxLines: 3,
-                    onChanged: (value) {
-                      setModalState(() {
-                        incidentRemarks[incidentKey] = value;
-                      });
-                    },
-                  ),
-
-                  SizedBox(height: SizeConfig.adaptiveHeight(10.0)),
-
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        setModalState(() {
-                          incidentRemarks[incidentKey] = remarksController.text;
-                        });
-                        Navigator.pop(context);
+                            incidentPaths[tempId] = imagePath;
+                          });
+                        }
                       },
+                      icon: const Icon(Icons.add, color: Colors.white),
+                      label: const Text("Add Image"),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF00559D),
+                        backgroundColor: Colors.orange,
                         foregroundColor: Colors.white,
                       ),
-                      child: Text("Submit",
-                          style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(16.0))),
                     ),
-                  ),
-                ],
+                    SizedBox(height: SizeConfig.adaptiveHeight(10.0)),
+                    TextField(
+                      controller: remarksController,
+                      decoration: const InputDecoration(
+                        labelText: "Add Remarks (Optional)",
+                        border: OutlineInputBorder(),
+                      ),
+                      maxLines: 3,
+                      onChanged: (value) {
+                        setModalState(() {
+                          incidentRemarks[incidentKey] = value;
+                        });
+                      },
+                    ),
+                    SizedBox(height: SizeConfig.adaptiveHeight(10.0)),
+                    _buildManualTimePicker(incidentKey),
+                    SizedBox(height: SizeConfig.adaptiveHeight(10.0)),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          setModalState(() {
+                            incidentRemarks[incidentKey] =
+                                remarksController.text;
+                          });
+                          Navigator.pop(context);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF00559D),
+                          foregroundColor: Colors.white,
+                        ),
+                        child: Text("Submit",
+                            style: TextStyle(
+                                fontSize: SizeConfig.adaptiveFontSize(16.0))),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             );
           },
@@ -264,7 +431,8 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
     ).whenComplete(() {
       if (mounted) {
         final hasImages = incidentImages[incidentKey]?.isNotEmpty ?? false;
-        final hasRemarks = (incidentRemarks[incidentKey] ?? "").trim().isNotEmpty;
+        final hasRemarks =
+            (incidentRemarks[incidentKey] ?? "").trim().isNotEmpty;
 
         setState(() {
           incident["selected"] = true;
@@ -273,34 +441,16 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
             selectedIncidents.add(incidentKey);
           }
         });
+        print("Selected Incidents after bottom sheet: $selectedIncidents");
       }
     });
-
-    // ).whenComplete(() {
-    //   if (mounted) {
-    //     final hasImages = incidentImages[incidentKey]?.isNotEmpty ?? false;
-    //     final hasRemarks = (incidentRemarks[incidentKey] ?? "").trim().isNotEmpty;
-    //
-    //     setState(() {
-    //       if (!hasImages && !hasRemarks) {
-    //         incident["selected"] = true;
-    //         selectedIncidents.add(incidentKey);
-    //       } else {
-    //         incident["selected"] = true;
-    //         if (!selectedIncidents.contains(incidentKey)) {
-    //           selectedIncidents.add(incidentKey);
-    //         }
-    //       }
-    //     });
-    //   }
-    // });
   }
 
-
-
-
-  void openBottomSheetWithData(BuildContext context, List<dynamic> infractionDetails, String incidentPoint, Map<String, dynamic> incident) {
-
+  void openBottomSheetWithData(
+      BuildContext context,
+      List<dynamic> infractionDetails,
+      String incidentPoint,
+      Map<String, dynamic> incident) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -313,55 +463,66 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Centered "Are You Sure?" with icon
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.warning_amber_rounded, color: Colors.red, size: SizeConfig.adaptiveIconSize(28)),
+                  Icon(Icons.warning_amber_rounded,
+                      color: Colors.red, size: SizeConfig.adaptiveIconSize(28)),
                   SizedBox(width: SizeConfig.adaptiveWidth(10)),
                   Text(
                     'Are You Sure?',
-                    style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(22), fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                        fontSize: SizeConfig.adaptiveFontSize(22),
+                        fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
               SizedBox(height: SizeConfig.adaptiveHeight(10)),
-              // Info text
               Text(
                 'An infraction for the same point is still open on the following dates:',
                 style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(16.0)),
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: SizeConfig.adaptiveHeight(20)),
-              // Table Headers
               Container(
-                padding: EdgeInsets.symmetric(vertical: SizeConfig.adaptiveHeight(8.0)),
+                padding: EdgeInsets.symmetric(
+                    vertical: SizeConfig.adaptiveHeight(8.0)),
                 color: Colors.grey[300],
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Expanded(
                         child: Center(
-                            child: Text('Date', style: TextStyle(fontWeight: FontWeight.bold)))),
-                    VerticalDivider(width: SizeConfig.adaptiveWidth(1), color: Colors.black),
+                            child: Text('Date',
+                                style:
+                                TextStyle(fontWeight: FontWeight.bold)))),
+                    VerticalDivider(
+                        width: SizeConfig.adaptiveWidth(1),
+                        color: Colors.black),
                     Expanded(
                         child: Center(
-                            child: Text('Remarks', style: TextStyle(fontWeight: FontWeight.bold)))),
-                    VerticalDivider(width: SizeConfig.adaptiveWidth(1), color: Colors.black),
+                            child: Text('Remarks',
+                                style:
+                                TextStyle(fontWeight: FontWeight.bold)))),
+                    VerticalDivider(
+                        width: SizeConfig.adaptiveWidth(1),
+                        color: Colors.black),
                     Expanded(
                         child: Center(
-                            child: Text('Status', style: TextStyle(fontWeight: FontWeight.bold)))),
+                            child: Text('Status',
+                                style:
+                                TextStyle(fontWeight: FontWeight.bold)))),
                   ],
                 ),
               ),
-              // Data rows
               SizedBox(
                 height: MediaQuery.of(context).size.height * 0.4,
                 child: SingleChildScrollView(
                   child: Column(
                     children: infractionDetails.map((detail) {
                       return Container(
-                        padding: EdgeInsets.symmetric(vertical: SizeConfig.adaptiveHeight(12.0)),
+                        padding: EdgeInsets.symmetric(
+                            vertical: SizeConfig.adaptiveHeight(12.0)),
                         decoration: BoxDecoration(
                           border: Border(
                             bottom: BorderSide(color: Colors.grey[300]!),
@@ -370,11 +531,21 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Expanded(child: Center(child: Text(detail['date'] ?? 'N/A'))),
-                            VerticalDivider(width: SizeConfig.adaptiveWidth(1), color: Colors.black),
-                            Expanded(child: Center(child: Text(detail['remark'] ?? 'N/A'))),
-                            VerticalDivider(width: SizeConfig.adaptiveWidth(1), color: Colors.black),
-                            Expanded(child: Center(child: Text(detail['status'] ?? 'N/A'))),
+                            Expanded(
+                                child: Center(
+                                    child: Text(detail['date'] ?? 'N/A'))),
+                            VerticalDivider(
+                                width: SizeConfig.adaptiveWidth(1),
+                                color: Colors.black),
+                            Expanded(
+                                child: Center(
+                                    child: Text(detail['remark'] ?? 'N/A'))),
+                            VerticalDivider(
+                                width: SizeConfig.adaptiveWidth(1),
+                                color: Colors.black),
+                            Expanded(
+                                child: Center(
+                                    child: Text(detail['status'] ?? 'N/A'))),
                           ],
                         ),
                       );
@@ -383,51 +554,57 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
                 ),
               ),
               SizedBox(height: SizeConfig.adaptiveHeight(20)),
-              // Yes and No buttons
               Row(
                 children: [
                   Expanded(
                     child: ElevatedButton(
-                      // onPressed: () => Navigator.pop(context, true),
                       onPressed: () {
-                        Navigator.pop(context); // Close confirmation bottom sheet
+                        Navigator.pop(
+                            context); // Close confirmation bottom sheet
                         setState(() {
                           incident["selected"] = true;
                           incident["confirmed"] = true; // Mark as confirmed
-                          if (!selectedIncidents.contains(incident["incident"])) {
+                          if (!selectedIncidents
+                              .contains(incident["incident"])) {
                             selectedIncidents.add(incident["incident"]);
                           }
                         });
                         Future.delayed(Duration(milliseconds: 300), () {
-                          _showBottomSheet(incident); // Open the next bottom sheet
+                          _showBottomSheet(
+                              incident); // Open the next bottom sheet
                         });
                       },
 
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.green,foregroundColor: Colors.white,),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.green,
+                        foregroundColor: Colors.white,
+                      ),
                       child: Text('Yes'),
                     ),
                   ),
                   SizedBox(width: SizeConfig.adaptiveWidth(10)),
                   Expanded(
                     child: ElevatedButton(
-                      // onPressed: () => Navigator.pop(context, false),
                       onPressed: () {
                         Navigator.pop(context); // Close the bottom sheet
                         Future.delayed(Duration(milliseconds: 300), () {
                           if (mounted) {
                             setState(() {
-                              incident["selected"] = false; // Reset checkbox state
-                              selectedIncidents.remove(incidentPoint); // Ensure incident is removed
+                              incident["selected"] =
+                              false; // Reset checkbox state
+                              selectedIncidents.remove(
+                                  incidentPoint); // Ensure incident is removed
                             });
                           }
                         });
                       },
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.red,foregroundColor: Colors.white,),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.red,
+                        foregroundColor: Colors.white,
+                      ),
                       child: Text('No'),
                     ),
                   ),
-
-
                 ],
               ),
             ],
@@ -435,28 +612,23 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
         );
       },
     ).whenComplete(() {
-      if (mounted && !incident["confirmed"]) { // Only uncheck if not confirmed
+      if (mounted && !incident["confirmed"]) {
+        // Only uncheck if not confirmed
         setState(() {
           incident["selected"] = false;
           selectedIncidents.remove(incident["incident"]);
         });
       }
     });
-
   }
 
   @override
   Widget build(BuildContext context) {
-  SizeConfig.init(context);
-  final viewModel = Provider.of<InfractionDetailsViewModel>(context);
+    SizeConfig.init(context);
+    final viewModel = Provider.of<InfractionDetailsViewModel>(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Infraction Details", style: TextStyle(color: Colors.white,fontSize: SizeConfig.adaptiveFontSize(20))),
-        backgroundColor: Color(0xFF00559D),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
+      appBar: CommonAppBar(
+        title: "Infraction Details",
       ),
       body: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
@@ -477,6 +649,7 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
                       Expanded(child: _buildTitle("Select Duty")),
                     ],
                   ),
+                  SizedBox(height: SizeConfig.adaptiveHeight(10.0)),
                   Row(
                     children: [
                       Expanded(child: _buildDatePickerCard()),
@@ -484,6 +657,8 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
                       Expanded(child: _buildDropdownCard(viewModel)),
                     ],
                   ),
+                  //======================== Radio buttton in row=======================
+                  _buildRadioRow(),
                   SizedBox(height: SizeConfig.adaptiveHeight(10.0)),
                   _buildSearchField(),
                 ],
@@ -495,11 +670,20 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
                   setState(() {
                     searchQuery = "";
                     searchController.clear();
-                    searchFocusNode.unfocus(); // Remove focus (hide cursor)
+                    searchFocusNode.unfocus();
+
+                    selectedIncidents.clear();
+                    incidentImages.clear();
+                    incidentPaths.clear();
+                    incidentRemarks.clear();
+                    incidentTimes.clear();
+                    _remarksController.clear();
                   });
+
                   await viewModel.fetchInfractionDetails(
                     widget.vehicleNumber,
-                    DateFormat("yyyy-MM-dd").format(selectedDate ?? DateTime.now()),
+                    DateFormat("yyyy-MM-dd")
+                        .format(selectedDate ?? DateTime.now()),
                   );
                 },
                 child: ListView(
@@ -507,21 +691,18 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
                   padding: SizeConfig.adaptivePadding(12.0),
                   children: [
                     if (showIncidentList) _buildTitle("Incident Points"),
-                    if (showIncidentList) _buildIncidentList(viewModel.incidentPoints),
+                    if (showIncidentList)
+                      _buildIncidentList(viewModel.incidentPoints),
                   ],
                 ),
-
-
               ),
             ),
           ],
         ),
       ),
-
       bottomNavigationBar: Padding(
         padding: SizeConfig.adaptivePadding(12.0),
         child: ElevatedButton(
-
           onPressed: isSubmitting
               ? null
               : () async {
@@ -535,26 +716,89 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
 
               if (token == null || token.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text("Authentication failed. Please log in again.")),
+                  SnackBar(
+                      content: Text(
+                          "Authentication failed. Please log in again.")),
                 );
                 return;
               }
 
-              if (selectedDuty == null || selectedDate == null || widget.vehicleNumber.isEmpty) {
+              if (selectedDuty == null ||
+                  selectedDate == null ||
+                  widget.vehicleNumber.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text("Please select date, duty, and vehicle.")),
+                  SnackBar(
+                      content:
+                      Text("Please select date, duty, and vehicle.")),
                 );
                 return;
+              }
+
+              // ✅ FIX: "Null check operator used on a null value" bug.
+              // Back-dated entry me "Same Time For All Points" select
+              final bool isBackDatedEntry = !isToday(selectedDate);
+
+              if (isBackDatedEntry && selectedOption == null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                      content: Text(
+                          "Please select 'Same Time For All Points' or 'Different Time' option.")),
+                );
+                return;
+              }
+
+              if (isBackDatedEntry &&
+                  selectedOption == 1 &&
+                  selectedTime == null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                      content: Text(
+                          "Please select the time (tap on the time field inside any incident's Add Evidence screen).")),
+                );
+                return;
+              }
+
+              if (isBackDatedEntry && selectedOption == 2) {
+                final bool hasMissingTime = selectedIncidents.any(
+                        (incident) => incidentTimes[incident] == null);
+                if (hasMissingTime) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                        content: Text(
+                            "Please select time for all selected incidents.")),
+                  );
+                  return;
+                }
               }
 
               String remarks = _remarksController.text.trim();
 
+              // ✅ Extra safety net: agar upar ke checks ke baad bhi
+              // kisi wajah se selectedTime null ho (defensive), to
+              // crash ki jagah DateTime.now() fallback use karo —
+              // lekin normal flow me ab yahan tak null nahi pohochega.
+              final DateTime safeSelectedTime =
+                  selectedTime ?? DateTime.now();
+
+              // Combine selected date & time
+              final combinedDateTime = DateTime(
+                selectedDate!.year,
+                selectedDate!.month,
+                selectedDate!.day,
+                safeSelectedTime.hour,
+                safeSelectedTime.minute,
+                safeSelectedTime.second,
+              );
+              // Build requestBody
               Map<String, dynamic> requestBody = {
                 "date": DateFormat("yyyy-MM-dd").format(selectedDate!),
                 "vehicle": widget.vehicleNumber,
                 "duty_id": selectedDuty?.dutyId ?? "",
                 "driver": selectedDuty?.DriverCode ?? "",
                 "remark": remarks.isEmpty ? null : remarks,
+                "points_actual_added_time":
+                DateFormat("yyyy-MM-dd HH:mm:ss")
+                    .format(combinedDateTime), // date + time
               };
 
               List<String> infractionSnos = [];
@@ -577,8 +821,16 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
                     incidentRemarks[incident] ?? "";
                 requestBody["penalty_amount_$sno"] =
                     matchingIncident["penalty_amount"].toString();
-                String? imageId = (incidentImages[incident]?.isNotEmpty ??
-                    false)
+                requestBody["points_actual_added_time_$sno"] =
+                    incidentTimes[incident] ??
+                        DateFormat("yyyy-MM-dd HH:mm:ss")
+                            .format(combinedDateTime);
+
+                print("JyotiTest :  ${selectedTime} $incident check");
+                print("JyotiTest :  ${incidentTimes[incident]} $incident check");
+
+                String? imageId =
+                (incidentImages[incident]?.isNotEmpty ?? false)
                     ? incidentImages[incident]!.first
                     : null;
 
@@ -586,27 +838,28 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
                   String? imagePath = incidentPaths[imageId];
 
                   if ((incidentImages[incident]?.isNotEmpty ?? false)) {
-                    final imageId = incidentImages[incident]!
-                        .first; // Get image ID
-                    final imagePath = incidentPaths[imageId]; // Get path from ID
+                    final imageId =
+                        incidentImages[incident]!.first; // Get image ID
+                    final imagePath =
+                    incidentPaths[imageId]; // Get path from ID
 
                     if (imagePath != null &&
                         !attachedImages.contains(imagePath)) {
                       attachedImages.add(imagePath);
                       final imageFile = File(imagePath);
                       if (await imageFile.exists()) {
-                        files.add(MapEntry("point_picture_$sno", imageFile));
+                        files.add(
+                            MapEntry("point_picture_$sno", imageFile));
                       }
                     } else {
-                      print("⚠️ Image path is null for imageId: $imageId");
+                      print(
+                          "⚠️ Image path is null for imageId: $imageId");
                     }
                   }
                 }
               }
 
-
-
-                if (infractionSnos.isEmpty) {
+              if (infractionSnos.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text("No infractions selected!")),
                 );
@@ -615,8 +868,8 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
 
               requestBody["infractionPoints[]"] = infractionSnos;
 
-              print("🚀 Final Request Body: $requestBody");
-              print("📂 Images: ${files.map((f) => f.value.path).toList()}");
+              print("Final Request Body: $requestBody");
+              print("Images: ${files.map((f) => f.value.path).toList()}");
 
               final apiService = ApiService();
               await apiService.sendMultipartDataWithFiles(
@@ -626,21 +879,43 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
                 files: files,
                 onSuccess: (data) async {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(data["message"] ?? "Infraction submitted successfully!")),
+                    SnackBar(
+                      content: Text(
+                        data["message"] ??
+                            "Infraction submitted successfully!",
+                      ),
+                    ),
                   );
 
-                  await Future.delayed(Duration(milliseconds: 500)); // light delay
+                  // Clear previous selections
+                  selectedIncidents.clear();
+                  incidentImages.clear();
+                  incidentPaths.clear();
+                  incidentRemarks.clear();
+                  incidentTimes.clear();
+                  _remarksController.clear();
 
                   await viewModel.fetchInfractionDetails(
                     widget.vehicleNumber,
                     DateFormat("yyyy-MM-dd").format(selectedDate!),
                   );
 
-                  Navigator.pop(context);
+                  setState(() {});
 
-                  String currentDate = DateTime.now().toIso8601String().split('T')[0];
-                  Provider.of<InfractionActivityViewModel>(context, listen: false)
-                      .fetchInfractionData(date: currentDate);
+                  String currentDate =
+                  DateTime.now().toIso8601String().split('T')[0];
+
+                  await Provider.of<InfractionActivityViewModel>(
+                    context,
+                    listen: false,
+                  ).fetchInfractionData(
+                    date: currentDate,
+                  );
+
+                  Navigator.pop(context, {
+                    'success': true,
+                    'date': DateFormat("yyyy-MM-dd").format(selectedDate!),
+                  });
                 },
                 onError: (error) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -660,26 +935,24 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
               });
             }
           },
-
-
-
           style: ElevatedButton.styleFrom(
             backgroundColor: Color(0xFF00559D),
             foregroundColor: Colors.white,
-            padding: EdgeInsets.symmetric(vertical: SizeConfig.adaptiveHeight(16.0)),
+            padding:
+            EdgeInsets.symmetric(vertical: SizeConfig.adaptiveHeight(16.0)),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(14.0)),
+              borderRadius:
+              BorderRadius.circular(SizeConfig.adaptiveRadius(14.0)),
             ),
           ),
           child: isSubmitting
-              ? MulticolorCircularLoader(size: 24, strokeWidth: 4.0) // 🔥 Always spinning smoothly
+              ? MulticolorCircularLoader(
+              size: 24, strokeWidth: 4.0) // 🔥 Always spinning smoothly
               : Text("Submit", style: TextStyle(fontSize: 18.0)),
-
         ),
       ),
     );
   }
-
 
   Widget _buildIncidentList(Map<String, List<dynamic>> incidentPoints) {
     if (project == null) return Container();
@@ -688,10 +961,8 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
     // Filter incidents based on search query
     final filteredIncidents = incidentPoints.values
         .expand((points) => points)
-        .where((incident) => incident["incident"]
-        .toString()
-        .toLowerCase()
-        .contains(searchQuery))
+        .where((incident) =>
+        incident["incident"].toString().toLowerCase().contains(searchQuery))
         .toList();
     if (filteredIncidents.isEmpty) {
       return Center(
@@ -732,6 +1003,8 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
                       selectedIncidents.remove(incident["incident"]);
                     }
                   });
+                  //==================== debug mood===========
+                  print("Selected Incidents: $selectedIncidents");
 
                   if (value == true) {
                     try {
@@ -740,13 +1013,16 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
                           : int.tryParse(incident["sno"].toString());
 
                       if (incidentSno != null) {
-                        final infractionDetails = await Provider.of<InfractionDetailsViewModel>(
+                        final infractionDetails =
+                        await Provider.of<InfractionDetailsViewModel>(
                           context,
                           listen: false,
                         ).onCheckboxClicked(widget.vehicleNumber, incidentSno);
 
-                        if (infractionDetails != null && infractionDetails.isNotEmpty) {
-                          openBottomSheetWithData(context, infractionDetails, incident["incident"], incident);
+                        if (infractionDetails != null &&
+                            infractionDetails.isNotEmpty) {
+                          openBottomSheetWithData(context, infractionDetails,
+                              incident["incident"], incident);
                         } else {
                           _showBottomSheet(incident);
                         }
@@ -786,25 +1062,25 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
       );
     }
 
-
-    if (project == 2 || project == 3) {
-      final filteredIncidents = incidentPoints.map((category, points) =>
-          MapEntry(
-            category,
-            points
-                .where((incident) => incident["incident"]
-                .toString()
-                .toLowerCase()
-                .contains(searchQuery))
-                .map((incident) => {
-              "sno": incident["sno"],
-              "point": incident["point"],
-              "incident": incident["incident"],
-              "selected": selectedIncidents.contains(incident["incident"]),
-            })
-                .toList()
-              ..sort((a, b) => a["point"].compareTo(b["point"])),
-          ));
+    if ((project ?? 0) >= 2) {
+      final filteredIncidents =
+      incidentPoints.map((category, points) => MapEntry(
+        category,
+        points
+            .where((incident) => incident["incident"]
+            .toString()
+            .toLowerCase()
+            .contains(searchQuery))
+            .map((incident) => {
+          "sno": incident["sno"],
+          "point": incident["point"],
+          "incident": incident["incident"],
+          "selected":
+          selectedIncidents.contains(incident["incident"]),
+        })
+            .toList()
+          ..sort((a, b) => a["point"].compareTo(b["point"])),
+      ));
 
       if (filteredIncidents.values.every((list) => list.isEmpty)) {
         return Center(
@@ -832,7 +1108,8 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
                       ),
                     ),
                   ),
-                  children: entry.value.map((incident) => ListTile(
+                  children: entry.value
+                      .map((incident) => ListTile(
                     leading: CircleAvatar(
                       backgroundColor: Color(0xFF00559D),
                       child: Text(
@@ -846,7 +1123,8 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
                     ),
                     title: Text(
                       "${incident["incident"]}",
-                      style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(18)),
+                      style: TextStyle(
+                          fontSize: SizeConfig.adaptiveFontSize(18)),
                     ),
                     trailing: Checkbox(
                       value: incident["selected"],
@@ -855,27 +1133,41 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
                           if (value == true) {
                             selectedIncidents.add(incident["incident"]);
                           } else {
-                            selectedIncidents.remove(incident["incident"]);
+                            selectedIncidents
+                                .remove(incident["incident"]);
                           }
                         });
 
                         if (value == true) {
                           try {
-                            final int? incidentSno = incident["sno"] is int
+                            final int? incidentSno =
+                            incident["sno"] is int
                                 ? incident["sno"]
-                                : int.tryParse(incident["sno"].toString());
+                                : int.tryParse(
+                                incident["sno"].toString());
 
                             if (incidentSno != null) {
-                              final infractionDetails = await Provider.of<InfractionDetailsViewModel>(context, listen: false)
-                                  .onCheckboxClicked(widget.vehicleNumber, incidentSno);
+                              final infractionDetails = await Provider
+                                  .of<InfractionDetailsViewModel>(
+                                  context,
+                                  listen: false)
+                                  .onCheckboxClicked(
+                                  widget.vehicleNumber,
+                                  incidentSno);
 
-                              if (infractionDetails != null && infractionDetails.isNotEmpty) {
-                                openBottomSheetWithData(context, infractionDetails, incident["incident"], incident);
+                              if (infractionDetails != null &&
+                                  infractionDetails.isNotEmpty) {
+                                openBottomSheetWithData(
+                                    context,
+                                    infractionDetails,
+                                    incident["incident"],
+                                    incident);
                               } else {
                                 _showBottomSheet(incident);
                               }
                             } else {
-                              print('🚨 Invalid incident sno: ${incident["sno"]}');
+                              print(
+                                  '🚨 Invalid incident sno: ${incident["sno"]}');
                             }
                           } catch (e) {
                             print('🚨 Error: $e');
@@ -884,7 +1176,8 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
                         }
                       },
                     ),
-                  )).toList(),
+                  ))
+                      .toList(),
                 ),
               );
             }).toList(),
@@ -911,8 +1204,6 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
       );
     }
 
-
-
     return Container();
   }
 
@@ -921,16 +1212,21 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
       padding: SizeConfig.adaptivePadding(8.0),
       child: Card(
         elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(8.0))),
+        shape: RoundedRectangleBorder(
+            borderRadius:
+            BorderRadius.circular(SizeConfig.adaptiveRadius(8.0))),
         child: TextField(
           controller: searchController,
           focusNode: searchFocusNode, //  Added focus node
           decoration: InputDecoration(
-            contentPadding: EdgeInsets.symmetric(horizontal: SizeConfig.adaptiveWidth(12.0), vertical: SizeConfig.adaptiveHeight(14.0)),
+            contentPadding: EdgeInsets.symmetric(
+                horizontal: SizeConfig.adaptiveWidth(12.0),
+                vertical: SizeConfig.adaptiveHeight(14.0)),
             labelText: "Search Incident",
             prefixIcon: Icon(Icons.search, color: Color(0xFF00559D)),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(8.0)),
+              borderRadius:
+              BorderRadius.circular(SizeConfig.adaptiveRadius(8.0)),
               borderSide: BorderSide.none, // Remove extra border inside Card
             ),
             filled: true,
@@ -951,7 +1247,10 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
       padding: EdgeInsets.only(bottom: SizeConfig.adaptiveHeight(6.0)),
       child: Text(
         title,
-        style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(16.0), fontWeight: FontWeight.bold, color: Colors.black54),
+        style: TextStyle(
+            fontSize: SizeConfig.adaptiveFontSize(16.0),
+            fontWeight: FontWeight.bold,
+            color: Colors.black54),
       ),
     );
   }
@@ -961,12 +1260,16 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
       children: [
         Expanded(
           child: Card(
-            margin: EdgeInsets.symmetric(vertical: SizeConfig.adaptiveHeight(6.0)),
+            margin:
+            EdgeInsets.symmetric(vertical: SizeConfig.adaptiveHeight(6.0)),
             child: Padding(
               padding: SizeConfig.adaptivePadding(16.0),
               child: Text(
                 value,
-                style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(18.0), fontWeight: FontWeight.bold, color: Colors.black87),
+                style: TextStyle(
+                    fontSize: SizeConfig.adaptiveFontSize(18.0),
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87),
               ),
             ),
           ),
@@ -1008,6 +1311,19 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
             setState(() {
               selectedDuty = newValue;
               showIncidentList = true;
+
+              selectedIncidents.clear();
+              incidentImages.clear();
+              incidentPaths.clear();
+              incidentRemarks.clear();
+              incidentTimes.clear();
+
+              // Restore previously selected time for this duty
+              if (newValue != null && dutyTimes.containsKey(newValue.dutyId)) {
+                selectedTime = dutyTimes[newValue.dutyId];
+              } else {
+                selectedTime = null;
+              }
             });
           },
           items: dutyList.map((duty) {
@@ -1026,7 +1342,4 @@ class _InfractionActivityDetailsState extends State<InfractionActivityDetails> {
       ),
     );
   }
-
-
-
 }

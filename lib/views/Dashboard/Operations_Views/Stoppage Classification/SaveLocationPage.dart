@@ -8,6 +8,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
+import 'package:qtloads_sanchalan/Utils/CommonAppBar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../Utils/size_config.dart';
 import '../../../../models/Dashboard/Operations_Model/Stoppage Classification/stoppage_model.dart';
@@ -130,8 +131,6 @@ class _SaveLocationPageState extends State<SaveLocationPage> {
     super.initState();
 
     // _initViewModel();
-
-
 
     _aliasController.text = ''; // will set below after getting name
     _districtController.text = '';
@@ -318,25 +317,28 @@ class _SaveLocationPageState extends State<SaveLocationPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Color(0xFF00559D),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios, // iPhone-style back icon
-            color: Colors.white,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: const Text(
-          "Save Location",
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        // centerTitle: true, // optional: center the title like iOS
+      appBar: CommonAppBar(
+        title: "Save Location",
       ),
+      // appBar: AppBar(
+      //   backgroundColor: Color(0xFF00559D),
+      //   elevation: 0,
+      //   leading: IconButton(
+      //     icon: const Icon(
+      //       Icons.arrow_back_ios, // iPhone-style back icon
+      //       color: Colors.white,
+      //     ),
+      //     onPressed: () => Navigator.of(context).pop(),
+      //   ),
+      //   title: const Text(
+      //     "Save Location",
+      //     style: TextStyle(
+      //       color: Colors.white,
+      //       fontWeight: FontWeight.bold,
+      //     ),
+      //   ),
+      //   // centerTitle: true, // optional: center the title like iOS
+      // ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(SizeConfig.adaptiveWidth(16)),
         child: Column(

@@ -631,6 +631,13 @@ class _SpareVehiclePageState extends State<SpareVehiclePage> {
     viewModel.fetchSpareDetails(date);
   }
 
+// void _fetchData() async {
+//   final viewModel = Provider.of<SpareViewModel>(context, listen: false);
+//   final date = _dateController.text;
+//   await viewModel.initialize(date: date);
+//   await viewModel.fetchSpareDetails(date);
+// }
+
   Future<void> _selectDate() async {
     DateTime? picked = await showDatePicker(
       context: context,

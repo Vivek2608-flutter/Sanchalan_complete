@@ -247,6 +247,8 @@ class ConductorDetailsViewModel extends ChangeNotifier {
     }
   }
 
+
+  ///=============================Conductors details api endpoind url Creates a new conductor record (Multipart)===================
   Future<void> updateConductor(BuildContext context, Conductor conductor) async {
     //if (_formKey.currentState?.validate() != true) return;
 

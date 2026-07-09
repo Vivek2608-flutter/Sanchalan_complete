@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:qtloads_sanchalan/Utils/CommonAppBar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../Utils/size_config.dart';
 import '../../../../models/Dashboard/Operations_Model/Duties_Allotment_Model/DutiesAllotmentModel.dart';
@@ -27,7 +28,6 @@ class _DutiesAllotmentDetailPageState extends State<DutiesAllotmentDetailPage> {
 
   String? selectedMarshal;
   MarshalModel? selectedMarshalModel;
-
 
 
   TextEditingController remarkController = TextEditingController();
@@ -109,13 +109,8 @@ class _DutiesAllotmentDetailPageState extends State<DutiesAllotmentDetailPage> {
     bool isEtmMarshalEditable = widget.dutyDetails['status'] == 'Alloted';
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Duties Allotment Details", style: TextStyle(color: Colors.white, fontSize: SizeConfig.adaptiveFontSize(20))),
-        backgroundColor: Color(0xFF00559D),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
+      appBar: CommonAppBar(
+        title: "Duties Allotment Details",
       ),
       body: viewModel.isAnyLoading
             ? Center(child: CircularProgressIndicator()) // 🔄 Loading

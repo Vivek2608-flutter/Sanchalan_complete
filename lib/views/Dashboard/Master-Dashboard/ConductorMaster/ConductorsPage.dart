@@ -1330,7 +1330,7 @@ class _ConductorsPageState extends State<ConductorsPage> {
         throw Exception('No token available. Please log in again.');
       }
       final response = await ApiService().postRequest<Map<String, dynamic>>(
-        'changestatus.php',
+        'changeStatus.php',
         body: {
           'type': 'conductor',
           'id': conductor.conductorId,
@@ -1558,7 +1558,7 @@ class _ConductorsPageState extends State<ConductorsPage> {
       print('Request body: $requestBody');
 
       final response = await ApiService().postRequest<Map<String, dynamic>>(
-        'changestatus.php',
+        'changeStatus.php',
         body: requestBody,
         onSuccess: (data) => data,
       );
@@ -1567,43 +1567,56 @@ class _ConductorsPageState extends State<ConductorsPage> {
 
       if (response['status'] == 'success') {
         messenger.showSnackBar(
-          const SnackBar(content: Text('Conductor Verified successfully!'),backgroundColor: Colors.green),
+          const SnackBar(content: Text('Conductor Verified successfully!'),
+              backgroundColor: Colors.green),
         );
 
         // Refresh conductor data
-        final viewModel = Provider.of<ConductorViewModel>(context, listen: false);
+        final viewModel = Provider.of<ConductorViewModel>(
+            context, listen: false);
         await viewModel.performRefresh();
       } else {
         // Handle server errors (like status code 500 with JSON error)
         final errorMessage = response['message'] ?? 'Unknown error occurred.';
         messenger.showSnackBar(
-          SnackBar(content: Text('Failed to verify: $errorMessage'),backgroundColor: Colors.red),
+          SnackBar(content: Text('Failed to verify: $errorMessage'),
+              backgroundColor: Colors.red),
         );
       }
-    } catch (error) {
-      print('Caught error: $error');
+    }catch (error) {
+      final msg = error.toString().replaceAll('Exception:', '').trim();
 
-      // Check if error contains server response (like status 500 with JSON body)
-      if (error is Exception && error.toString().contains('status code 500')) {
-        try {
-          final errorJson = RegExp(r'({.*})').firstMatch(error.toString())?.group(0);
-          if (errorJson != null) {
-            final errorResponse = json.decode(errorJson);
-            messenger.showSnackBar(
-              SnackBar(content: Text('${errorResponse['message']}'),backgroundColor: Colors.red),
-            );
-            return;
-          }
-        } catch (e) {
-          print('Failed to parse error JSON: $e');
-        }
-      }
-
-      // Fallback for unexpected errors
       messenger.showSnackBar(
-        SnackBar(content: Text('Unexpected error: ${error.toString()}')),
+        SnackBar(
+          content: Text(msg),
+          backgroundColor: Colors.red,
+        ),
       );
     }
+    // } catch (error) {
+    //   print('Caught error: $error');
+    //
+    //   // Check if error contains server response (like status 500 with JSON body)
+    //   if (error is Exception && error.toString().contains('status code 500')) {
+    //     try {
+    //       final errorJson = RegExp(r'({.*})').firstMatch(error.toString())?.group(0);
+    //       if (errorJson != null) {
+    //         final errorResponse = json.decode(errorJson);
+    //         messenger.showSnackBar(
+    //           SnackBar(content: Text('${errorResponse['message']}'),backgroundColor: Colors.red),
+    //         );
+    //         return;
+    //       }
+    //     } catch (e) {
+    //       print('Failed to parse error JSON: $e');
+    //     }
+    //   }
+    //
+    //   // Fallback for unexpected errors
+    //   messenger.showSnackBar(
+    //     SnackBar(content: Text('Unexpected error: ${error.toString()}')),
+    //   );
+    // }
   }
 
   Future<void> _deallocateConductor(Conductor conductor) async {
@@ -1615,7 +1628,7 @@ class _ConductorsPageState extends State<ConductorsPage> {
       }
 
       final response = await ApiService().postRequest<Map<String, dynamic>>(
-        'changestatus.php',
+        'changeStatus.php',
         body: {
           'type': 'conductor',
           'id': conductor.conductorId,

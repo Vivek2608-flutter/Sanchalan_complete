@@ -69,7 +69,7 @@ class WebViewViewModel extends ChangeNotifier {
       final result = await apiService.getRequest<Map<String, dynamic>>(
         'stoppagePlanner.php',
         onSuccess: (data) => data,
-        includeTokenInQuery: true,
+        includeTokenInQuery: false,
       );
 
       if (result['status'] == 'success' && result['url'] != null) {

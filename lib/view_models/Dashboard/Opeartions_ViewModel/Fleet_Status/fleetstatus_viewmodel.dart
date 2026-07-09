@@ -1,5 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../Utils/api_error_utils.dart';
 import '../../../../models/Dashboard/Operations_Model/Fleet_Status/fleetstatus_model.dart';
 import '../../../../services/api_service.dart';
 
@@ -34,7 +36,7 @@ class FleetStatusViewModel extends ChangeNotifier {
       final response = await _api.getRequest(
         'fleetStatus.php',
         queryParams: queryParams,
-        includeTokenInQuery: true,
+        includeTokenInQuery: false,
         onSuccess: (res) => res,
       );
 
@@ -63,8 +65,14 @@ class FleetStatusViewModel extends ChangeNotifier {
       }
     } catch (e, stackTrace) {
       print("Error fetching $type: $e\n$stackTrace");
-      error = e.toString();
+      // error = e.toString();
+
       _clearDataByType(type);
+
+      final message = e is DioException
+          ? ApiErrorUtils.handleDioError(e)
+          : e.toString().replaceFirst('Exception: ', '');
+      error = "Failed to fetch $type data: $message";
     }
 
     isLoading = false;
@@ -90,7 +98,7 @@ class FleetStatusViewModel extends ChangeNotifier {
       final response = await _api.getRequest(
         'fleetStatus.php',
         queryParams: queryParams,
-        includeTokenInQuery: true,
+        includeTokenInQuery: false,
         onSuccess: (res) => res,
       );
 
@@ -109,7 +117,11 @@ class FleetStatusViewModel extends ChangeNotifier {
       });
     } catch (e, stackTrace) {
       print("Error fetching showdetails: $e\n$stackTrace");
-      error = e.toString();
+      // error = e.toString();
+      final message = e is DioException
+          ? ApiErrorUtils.handleDioError(e)
+          : e.toString().replaceFirst('Exception: ', '');
+      error = "Failed to fetch data: $message";
       showDetails = [];
     }
 

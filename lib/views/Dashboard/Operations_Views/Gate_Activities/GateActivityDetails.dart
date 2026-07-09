@@ -1,304 +1,3 @@
-// import 'package:flutter/material.dart';
-// import 'package:provider/provider.dart';
-// import '../../../view_models/Dashboard/Opeartions_ViewModel/GateActivity_Management_System/GateActivityDetailsViewModel.dart';
-//
-// class GateActivityDetailsPage extends StatefulWidget {
-//   final String vehicleNumber;
-//
-//   GateActivityDetailsPage({required this.vehicleNumber});
-//
-//   @override
-//   _GateActivityDetailsPageState createState() => _GateActivityDetailsPageState();
-// }
-//
-// class _GateActivityDetailsPageState extends State<GateActivityDetailsPage> {
-//   final TextEditingController _odometerController = TextEditingController();
-//   final TextEditingController _socController = TextEditingController();
-//   final TextEditingController _remarksController = TextEditingController();
-//
-//   late GateActivityDetailsViewModel _viewModel;
-//
-//   @override
-//   void initState() {
-//     super.initState();
-//     WidgetsBinding.instance.addPostFrameCallback((_) {
-//       _viewModel = Provider.of<GateActivityDetailsViewModel>(context, listen: false);
-//       _viewModel.fetchVehicleDetails(widget.vehicleNumber);
-//     });
-//   }
-//
-//   Future<void> _refreshData() async {
-//     await _viewModel.fetchVehicleDetails(widget.vehicleNumber);
-//   }
-//
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar: AppBar(
-//         title: Text("Gate Activity Details", style: TextStyle(color: Colors.white)),
-//         backgroundColor: Color(0xFF00559D),
-//         leading: IconButton(
-//           icon: Icon(Icons.arrow_back_ios, color: Colors.white),
-//           onPressed: () => Navigator.pop(context),
-//         ),
-//       ),
-//       body: Consumer<GateActivityDetailsViewModel>(
-//         builder: (context, viewModel, child) {
-//           if (viewModel.isLoading) {
-//             return Center(child: CircularProgressIndicator());
-//           } else if (viewModel.vehicleDetails == null) {
-//             return Center(child: Text("No details available"));
-//           }
-//
-//           final details = viewModel.vehicleDetails!;
-//           bool isOutType = details.type.toUpperCase() == "OUT";
-//
-//           return RefreshIndicator(
-//             onRefresh: _refreshData,
-//             child: SingleChildScrollView(
-//               padding: EdgeInsets.all(12.0),
-//               physics: AlwaysScrollableScrollPhysics(),
-//               child: Column(
-//                 crossAxisAlignment: CrossAxisAlignment.start,
-//                 children: [
-//                   // Title
-//                   Text(
-//                     "Duty Details",
-//                     style: TextStyle(
-//                       fontSize: 22,
-//                       fontWeight: FontWeight.bold,
-//                       color: Colors.black87,
-//                     ),
-//                   ),
-//                   SizedBox(height: 12),
-//
-//                   // Duty details as cards
-//                   _buildDetailCard("Trip Id", details.dutyId),
-//                   _buildDetailCard("Bus Number", details.bus),
-//                   _buildDetailCard("Start Point", details.startPoint),
-//                   _buildDetailCard("Out Shedding Time", details.outSheddingTime),
-//                   _buildDetailCard("In Shedding Time", details.inSheddingTime),
-//                   _buildDetailCard("Shift", details.shift),
-//                   _buildDetailCard("Driver", details.driver),
-//                   _buildDetailCard("Conductor", details.conductor.isNotEmpty ? details.conductor : "N/A"),
-//                   _buildDetailCard("Schedule Code", details.scheduleCode),
-//                   _buildDetailCard("Type", details.type),
-//
-//                   SizedBox(height: 16),
-//
-//                   // Activity Status Title
-//                   Text(
-//                     "Activity Status",
-//                     style: TextStyle(
-//                       fontSize: 20,
-//                       fontWeight: FontWeight.bold,
-//                       color: Colors.black87,
-//                     ),
-//                   ),
-//                   SizedBox(height: 8),
-//
-//                   // Gate In / Gate Out Buttons
-//                   Card(
-//                     elevation: 3,
-//                     shape: RoundedRectangleBorder(
-//                       borderRadius: BorderRadius.circular(12),
-//                     ),
-//                     child: Padding(
-//                       padding: EdgeInsets.all(10),
-//                       child: Row(
-//                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                         children: [
-//                           Expanded(
-//                             child: ElevatedButton(
-//                               onPressed: () {
-//                                 // Handle Gate In action
-//                               },
-//                               style: ElevatedButton.styleFrom(
-//                                 backgroundColor: isOutType ? Color(0xFF00559D) : Colors.white,
-//                                 foregroundColor: isOutType ? Colors.white : Color(0xFF00559D),
-//                                 padding: EdgeInsets.symmetric(vertical: 14),
-//                                 side: BorderSide(color: Color(0xFF00559D)),
-//                                 shape: RoundedRectangleBorder(
-//                                 borderRadius: BorderRadius.circular(10),
-//                               ),
-//                               ),
-//
-//                               child: Text("Gate In"),
-//                             ),
-//                           ),
-//                           SizedBox(width: 12),
-//                           Expanded(
-//                             child: ElevatedButton(
-//                               onPressed: () {
-//                                 // Handle Gate Out action
-//                               },
-//                               style: ElevatedButton.styleFrom(
-//                                 backgroundColor: isOutType ? Colors.white : Color(0xFF00559D),
-//                                 foregroundColor: isOutType ? Color(0xFF00559D) : Colors.white,
-//                                 padding: EdgeInsets.symmetric(vertical: 14),
-//                                 side: BorderSide(color: Color(0xFF00559D)),
-//                                 shape: RoundedRectangleBorder(
-//                                 borderRadius: BorderRadius.circular(10),
-//
-//                               ),
-//                               ),
-//                               child: Text("Gate Out"),
-//                             ),
-//                           ),
-//                         ],
-//                       ),
-//                     ),
-//                   ),
-//
-//                   SizedBox(height: 16),
-//
-//                   // Bus Odometer Title & Field
-//                   _buildTitleWithStar("Bus Odometer"),
-//                   _buildInputCard(_odometerController, "Enter bus odometer reading"),
-//
-//                   // Bus SOC % Title & Field
-//                   _buildTitleWithStar("Bus SOC %"),
-//                   _buildInputCard(_socController, "Enter bus SOC percentage"),
-//
-//                   // Remarks Title & Field (without mandatory *)
-//                   _buildTitle("Remarks"),
-//                   _buildInputCard(_remarksController, "Enter remarks (optional)"),
-//                 ],
-//               ),
-//             ),
-//           );
-//         },
-//       ),
-//
-//       // Bottom Submit Button
-//       bottomNavigationBar: BottomAppBar(
-//         color: Colors.white,
-//         child: Padding(
-//           padding: EdgeInsets.all(4.0),
-//           child: ElevatedButton(
-//             onPressed: () {
-//               // Handle submit
-//             },
-//             style: ElevatedButton.styleFrom(
-//               backgroundColor: Color(0xFF00559D),
-//               foregroundColor: Colors.white,
-//               padding: EdgeInsets.symmetric(vertical: 12),
-//               shape: RoundedRectangleBorder(
-//                 borderRadius: BorderRadius.circular(10),
-//               ),
-//             ),
-//             child: Text(
-//               "Submit",
-//               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-//             ),
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-//
-//   // Card for displaying details
-//   Widget _buildDetailCard(String label, String value) {
-//     return Card(
-//       elevation: 3,
-//       margin: EdgeInsets.symmetric(vertical: 6),
-//       shape: RoundedRectangleBorder(
-//         borderRadius: BorderRadius.circular(12),
-//       ),
-//       child: Padding(
-//         padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-//         child: Row(
-//           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//           children: [
-//             Text(
-//               label,
-//               style: TextStyle(
-//                 fontSize: 16,
-//                 fontWeight: FontWeight.bold,
-//                 color: Colors.blueGrey,
-//               ),
-//             ),
-//             Text(
-//               value,
-//               style: TextStyle(
-//                 fontSize: 16,
-//                 fontWeight: FontWeight.w600,
-//                 color: Colors.black87,
-//               ),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-//
-//   // Title with * indicator for mandatory fields
-//   Widget _buildTitleWithStar(String title) {
-//     return Padding(
-//       padding: EdgeInsets.only(top: 10, bottom: 4),
-//       child: RichText(
-//         text: TextSpan(
-//           text: title,
-//           style: TextStyle(
-//             fontSize: 16,
-//             fontWeight: FontWeight.bold,
-//             color: Colors.black87,
-//           ),
-//           children: [
-//             TextSpan(
-//               text: " *",
-//               style: TextStyle(
-//                 color: Colors.red,
-//                 fontWeight: FontWeight.bold,
-//               ),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-//
-//   // Title without mandatory indicator
-//   Widget _buildTitle(String title) {
-//     return Padding(
-//       padding: EdgeInsets.only(top: 10, bottom: 4),
-//       child: Text(
-//         title,
-//         style: TextStyle(
-//           fontSize: 16,
-//           fontWeight: FontWeight.bold,
-//           color: Colors.black87,
-//         ),
-//       ),
-//     );
-//   }
-//
-//   // Card for input fields with hint text
-//   Widget _buildInputCard(TextEditingController controller, String hintText) {
-//     return Card(
-//       elevation: 3,
-//       margin: EdgeInsets.symmetric(vertical: 6),
-//       shape: RoundedRectangleBorder(
-//         borderRadius: BorderRadius.circular(12),
-//       ),
-//       child: Padding(
-//         padding: EdgeInsets.all(12.0),
-//         child: TextField(
-//           controller: controller,
-//           keyboardType: TextInputType.text,
-//           decoration: InputDecoration(
-//             border: InputBorder.none,
-//             filled: true,
-//             fillColor: Colors.grey.shade100,
-//             hintText: hintText,
-//             contentPadding: EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }
 
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -307,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:qtloads_sanchalan/Utils/CommonAppBar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../Utils/size_config.dart';
 import '../../../../models/Dashboard/Operations_Model/Gate_ActivityModel/GateActivityDetailsModel.dart';
@@ -468,6 +168,15 @@ class _GateActivityDetailsPageState extends State<GateActivityDetailsPage> {
       return;
     }
 
+    final fuel = (details.fuelType ?? '').toUpperCase();
+    if (fuel != "ELECTRIC") {
+      print("Vehicle is not Electric → Skipping SOC validation");
+      if (_socError != null) {
+        setState(() => _socError = null);
+      }
+      return;
+    }
+
     double? lastSOC;
     if (details.type.toUpperCase() == "OUT") {
       final raw = details.actInSheddingSoc;
@@ -530,11 +239,27 @@ class _GateActivityDetailsPageState extends State<GateActivityDetailsPage> {
   Future<void> _submitData() async {
     _validateOdometer();
     _validateSOC();
+    final details = _viewModel.vehicleDetails;
+    if (details == null) return;
+
+    final bool isElectric = (details.fuelType ?? '').toUpperCase() ==
+        "ELECTRIC";
+
     setState(() {
       _odometerError = _odometerController.text.isEmpty ? "Please enter the bus odometer reading" : null;
-      _socError = _socController.text.isEmpty ? "Please enter the bus SOC percentage" : null;
-      _batteryTemperatureError = _batteryTemperatureController.text.isEmpty ? "Please enter Battery Temperature °C" : null;
-      _lateOutError = null; // clear error initially
+      // _socError = _socController.text.isEmpty ? "Please enter the bus SOC percentage" : null;
+      // _batteryTemperatureError = _batteryTemperatureController.text.isEmpty ? "Please enter Battery Temperature °C" : null;
+      // _lateOutError = null; // clear error initially
+
+      // Only require SOC + Temp for Electric
+      _socError = isElectric && _socController.text.isEmpty
+          ? "Please enter the bus SOC percentage"
+          : null;
+      _batteryTemperatureError =
+      isElectric && _batteryTemperatureController.text.isEmpty
+          ? "Please enter Battery Temperature °C"
+          : null;
+      _lateOutError = null;
 
     });
 
@@ -542,8 +267,8 @@ class _GateActivityDetailsPageState extends State<GateActivityDetailsPage> {
       return; // Stop submission if validation fails
     }
 
-    final details = _viewModel.vehicleDetails;
-    if (details == null) return;
+    // final details = _viewModel.vehicleDetails;
+    // if (details == null) return;
 
     final bool isLateOut = _isLateOut(details);
 
@@ -590,53 +315,65 @@ class _GateActivityDetailsPageState extends State<GateActivityDetailsPage> {
     }
 
 
+    // final double? lastSOC = double.tryParse(
+    //   details.type.toUpperCase() == "OUT"
+    //       ? details.actInSheddingSoc ?? ''
+    //       : details.actOutSheddingSoc ?? '',
+    // );
+    //
+    // final String SOCText = _socController.text.trim();
+    // final double? enteredSOC = double.tryParse(SOCText);
 
-    final double? lastSOC = double.tryParse(
-      details.type.toUpperCase() == "OUT"
-          ? details.actInSheddingSoc ?? ''
-          : details.actOutSheddingSoc ?? '',
-    );
+    double? enteredSOC;
+    if (isElectric) {
+      final double? lastSOC = double.tryParse(
+        details.type.toUpperCase() == "OUT"
+            ? details.actInSheddingSoc ?? ''
+            : details.actOutSheddingSoc ?? '',
+      );
 
-    final String SOCText = _socController.text.trim();
-    final double? enteredSOC = double.tryParse(SOCText);
+      final String SOCText = _socController.text.trim();
+      // final double? enteredSOC = double.tryParse(SOCText);
+      enteredSOC = double.tryParse(SOCText);
 
-    if (enteredSOC == null || enteredSOC < 0 || enteredSOC > 100) {
-      setState(() {
-        if (enteredSOC == null) {
-          _socError = "Please enter a valid SOC % value";
-        } else if (enteredSOC < 0) {
-          _socError = "SOC % should not be negative";
-        }
-        else {
-          _socError = "SOC % should not exceed 100";
-        }
-      });
-      return;
+      if (enteredSOC == null || enteredSOC < 0 || enteredSOC > 100) {
+        setState(() {
+          if (enteredSOC == null) {
+            _socError = "Please enter a valid SOC % value";
+          } else if (enteredSOC < 0) {
+            _socError = "SOC % should not be negative";
+          }
+          else {
+            _socError = "SOC % should not exceed 100";
+          }
+        });
+        return;
+      }
+
+      if (lastSOC != null && enteredSOC > lastSOC) {
+        setState(() {
+          _socError =
+          "SOC reading cannot be greater than last SOC reading ($lastSOC)";
+        });
+        return;
+      }
     }
-
-    if (lastSOC != null && enteredSOC > lastSOC) {
-      setState(() {
-        _socError = "SOC reading cannot be greater than last SOC reading ($lastSOC)";
-      });
-      return;
-    }
-
-
 
 
 
     final Map<String, dynamic> requestBody = {
       "dutyId": details.dutyId,
-      "soc": enteredSOC,
+      if (isElectric) "soc": enteredSOC,
       "odometer": enteredOdometer,
-      "temp": int.tryParse(_batteryTemperatureController.text) ?? 0,
+      if (isElectric) "temp": int.tryParse(_batteryTemperatureController.text) ?? 0,
       "type": details.type,
       "late_out_reason_id": isLateOut ? selectedReasonId : null,
     };
     try {
       final apiService = ApiService();
       final response = await apiService.postRequest<Map<String, dynamic>>(
-        "gate_activity.php",
+        "gate_activityNew.php",
+        // "getactivityapp.php",
         body: requestBody,
         onSuccess: (responseData) => responseData, // Directly return response
         includeTokenInBody: true, // Token will be included automatically
@@ -653,12 +390,19 @@ class _GateActivityDetailsPageState extends State<GateActivityDetailsPage> {
         // Navigator.pop(context);
         Navigator.of(context).pop(true);
         Provider.of<GateActivityViewModel>(context,listen: false).fetchVehicleData();
-      } else {
-      //   ScaffoldMessenger.of(context).showSnackBar(
-      //     SnackBar(content: Text("Submission failed. Please try again.")),
-      //   );
-      // }
-        final message = response['message'] ?? "Submission failed. Please try again.";
+      } else if (response['status'] == 'error') {
+        // Print backend message in console
+        debugPrint("Backend error message: ${response['message']}");
+
+        // Show message in SnackBar
+        final serverMessage = response['message'] ?? "Submission failed. Please try again.";
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("❌ $serverMessage")),
+        );
+      }
+      else {
+        final message = response['message'] ??
+            "Submission failed. Please try again.";
         String userFriendlyMessage;
 
         if (message.contains("token")) {
@@ -681,6 +425,7 @@ class _GateActivityDetailsPageState extends State<GateActivityDetailsPage> {
           SnackBar(content: Text("❌ $userFriendlyMessage")),
         );
       }
+
     }catch (e) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text("An error occurred. Please check properly and try again and also check internet connection.")),
@@ -719,6 +464,17 @@ class _GateActivityDetailsPageState extends State<GateActivityDetailsPage> {
     }
   }
 
+  String safeValue(dynamic value) {
+    if (value == null) return "Not Available";
+
+    String stringValue = value.toString().trim();
+
+    if (stringValue.isEmpty || stringValue.toLowerCase() == "null") {
+      return "Not Available";
+    }
+
+    return stringValue;
+  }
   // Then your build() method
 
 
@@ -726,13 +482,8 @@ class _GateActivityDetailsPageState extends State<GateActivityDetailsPage> {
   Widget build(BuildContext context) {
     SizeConfig.init(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Gate Activity Details", style: TextStyle(color: Colors.white,fontSize: SizeConfig.adaptiveFontSize(20))),
-        backgroundColor: Color(0xFF00559D),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
+      appBar: CommonAppBar(
+        title: "Gate Activity Details",
       ),
       body: Consumer<GateActivityDetailsViewModel>(
         builder: (context, viewModel, child) {
@@ -765,7 +516,12 @@ class _GateActivityDetailsPageState extends State<GateActivityDetailsPage> {
                   // _buildDetailCard("Trip Id", details.dutyId),
                   _buildGroupedDetailCard("Trip Id", details.dutyId,"Bus Number", details.bus ),
                   _buildGroupedDetailCard("Shift", details.shift, "Start Point", details.startPoint),
-                  // _buildDetailCard("Start Point", details.startPoint),
+                  _buildGroupedDetailCard(
+                    "ETM No",
+                    safeValue(details.ETM),
+                    "ETM Status",
+                    safeValue(details.ETMStatus),
+                  ),
                   _buildGroupedDetailCard("Driver", details.driver, "Conductor", details.conductor.isNotEmpty ? details.conductor : "N/A"),
                   // _buildDetailCard("Conductor", details.conductor.isNotEmpty ? details.conductor : "N/A"),
                   _buildGroupedDetailCard("Out Shedding Time", details.outSheddingTime, "In Shedding Time", details.inSheddingTime),
@@ -773,7 +529,7 @@ class _GateActivityDetailsPageState extends State<GateActivityDetailsPage> {
                   // _buildGroupedDetailCard("Trip Mode", details.type, "Last KM Reading", details.type == "OUT" && details.inKm != null
                   //     ? details.inKm
                   //     : details.outKm),
-
+                if ((details.fuelType ?? "").toLowerCase() == "electric") ...[
                   _buildGroupedDetailCard( "Last KM Reading", details.type.toUpperCase() == "OUT"
                       ? (details.actInSheddingKm ?? "N/A")
                       : (details.actOutSheddingKm ?? "N/A"),"Last Battery Temperature °C", details.type.toUpperCase() == "OUT"
@@ -783,6 +539,17 @@ class _GateActivityDetailsPageState extends State<GateActivityDetailsPage> {
                   _buildGroupedDetailCard( "Last SOC%", details.type.toUpperCase() == "OUT"
                       ? (details.actInSheddingSoc ?? "N/A")
                       : (details.actOutSheddingSoc ?? "N/A"),"Operation Date",widget.operationDate),
+
+                  ] else ...[
+                  _buildGroupedDetailCard(
+                    "Last KM Reading",
+                    details.type.toUpperCase() == "OUT"
+                        ? (details.actInSheddingKm ?? "N/A")
+                        : (details.actOutSheddingKm ?? "N/A"),
+                    "Operation Date",
+                    widget.operationDate,
+                  ),
+                ],
 
                   SizedBox(height: SizeConfig.adaptiveHeight(16.0)),
                   Row(
@@ -867,11 +634,30 @@ class _GateActivityDetailsPageState extends State<GateActivityDetailsPage> {
                   SizedBox(height: SizeConfig.adaptiveHeight(8.0)),
                   _buildTitleWithStar("Bus Odometer"),
                   _buildInputCard(_odometerController, "Enter bus odometer reading", errorText: _odometerError,isNumeric: true),
-                  _buildTitleWithStar("Bus SOC %"),
-                  _buildInputCard(_socController, "Enter bus SOC percentage", errorText: _socError, isNumeric: true),
+                  // _buildTitleWithStar("Bus SOC %"),
+                  // _buildInputCard(_socController, "Enter bus SOC percentage", errorText: _socError, isNumeric: true),
+                  //
+                  // _buildTitleWithStar("Battery Temperature °C"),
+                  // _buildInputCard(_batteryTemperatureController, "Enter Battery Temperature °C", errorText: _batteryTemperatureError, isNumeric: true),
 
-                  _buildTitleWithStar("Battery Temperature °C"),
-                  _buildInputCard(_batteryTemperatureController, "Enter Battery Temperature °C", errorText: _batteryTemperatureError, isNumeric: true),
+                  // Show ONLY for Electric buses
+                  if ((details.fuelType ?? "").toLowerCase() == "electric") ...[
+                    _buildTitleWithStar("Bus SOC %"),
+                    _buildInputCard(
+                      _socController,
+                      "Enter bus SOC percentage",
+                      errorText: _socError,
+                      isNumeric: true,
+                    ),
+
+                    _buildTitleWithStar("Battery Temperature °C"),
+                    _buildInputCard(
+                      _batteryTemperatureController,
+                      "Enter Battery Temperature °C",
+                      errorText: _batteryTemperatureError,
+                      isNumeric: true,
+                    ),
+                  ],
 
                   _buildTitle("Remarks"),
                   _buildInputCard(_remarksController, "Enter remarks (optional)"),
@@ -1363,8 +1149,4 @@ class _GateActivityDetailsPageState extends State<GateActivityDetailsPage> {
       ),
     );
   }
-
-
-
-
 }

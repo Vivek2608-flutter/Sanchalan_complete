@@ -338,11 +338,11 @@ class UpdateViewModel extends ChangeNotifier {
       await _remoteConfig.fetch(); // Fetch fresh data
       bool updated = await _remoteConfig.activate(); // Apply the new values
 
-      debugPrint(updated
-          ? "✅ Remote Config updated successfully!"
-          : "⚠️ Remote Config used cached values.");
+      print(updated
+          ? "Remote Config updated successfully!"
+          : "Remote Config used cached values.");
     } catch (e) {
-      debugPrint("🚨 Error fetching Remote Config: $e");
+      print("🚨 Error fetching Remote Config: $e");
     }
   }
 
@@ -399,33 +399,33 @@ class UpdateViewModel extends ChangeNotifier {
       String latestVersion = updateInfo.latestVersion;
 
       // Debugging prints
-      print("📌 Current App Version: $currentVersion");
-      print("📌 Latest Remote Config Version: $latestVersion");
+      print(" Current App Version: $currentVersion");
+      print("Latest Remote Config Version: $latestVersion");
 
 
       // Handle cases where Remote Config fails to fetch latest version
       if (latestVersion.isEmpty) {
-        debugPrint("⚠️ Remote Config failed to fetch version. Skipping update check.");
+        print("Remote Config failed to fetch version. Skipping update check.");
         return false;
       }
 
       // If the current version is the latest, no update is needed
       if (currentVersion == latestVersion) {
-        debugPrint("✅ No update needed. App is up-to-date.");
+        print("No update needed. App is up-to-date.");
         return false;
       }
 
       // Prevent repeated prompts if already updated
       String? previousVersion = prefs.getString("previous_version");
       if (previousVersion != null && previousVersion == latestVersion) {
-        debugPrint("🔄 Update already applied. Skipping prompt.");
+        print("Update already applied. Skipping prompt.");
         return false;
       }
 
-      debugPrint("🚀 Update available! Prompting user.");
+      print("Update available! Prompting user.");
       return true; // Show update prompt
     } catch (e) {
-      debugPrint("❌ Error checking for update: $e");
+      print("Error checking for update: $e");
       return false; // In case of failure, don't show update prompt
     }
   }

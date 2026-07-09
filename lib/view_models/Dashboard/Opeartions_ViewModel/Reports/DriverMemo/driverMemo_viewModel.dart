@@ -49,7 +49,7 @@ class DriverMemoViewModel extends ChangeNotifier {
           'limit': '$limit',
           'page': '${page + 1}', // API expects 1-based page
         },
-        includeTokenInQuery: true,
+        includeTokenInQuery: false,
         onSuccess: (data) => data,
 
       );
@@ -99,7 +99,8 @@ class DriverMemoViewModel extends ChangeNotifier {
       }
 
     } catch (e) {
-      error = '🚨 Error fetching driver memos: ${e.toString()}';
+      // error = '🚨 Error fetching driver memos: ${e.toString()}';
+      error = e.toString().replaceFirst('Exception: ', '');
     }
 
     isLoading = false;

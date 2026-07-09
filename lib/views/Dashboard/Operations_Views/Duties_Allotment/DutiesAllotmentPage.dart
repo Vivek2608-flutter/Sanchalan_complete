@@ -151,6 +151,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:qtloads_sanchalan/Utils/CommonAppBar.dart';
 
 import '../../../../Utils/size_config.dart';
 import '../../../../services/network_service.dart';
@@ -170,25 +171,6 @@ class _DutiesAllotmentPageState extends State<DutiesAllotmentPage> {
   String _searchQuery = '';
 
   bool _initialLoad = true;
-
-
-
-
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   _searchController = TextEditingController();
-  //   _dateController = TextEditingController(
-  //     text: DateTime.now().toIso8601String().split('T')[0],
-  //   );
-  //
-  //   WidgetsBinding.instance.addPostFrameCallback((_) {
-  //     if (mounted) {
-  //       Provider.of<DutiesAllotmentViewModel>(context, listen: false)
-  //           .fetchData("duty", operationDate: _dateController.text);
-  //     }
-  //   });
-  // }
 
   @override
   void initState() {
@@ -216,15 +198,9 @@ class _DutiesAllotmentPageState extends State<DutiesAllotmentPage> {
   Widget build(BuildContext context) {
     SizeConfig.init(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Duties Allotment", style: TextStyle(color: Colors.white,fontSize: SizeConfig.adaptiveFontSize(20))),
-        backgroundColor: Color(0xFF00559D),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
+      appBar: CommonAppBar(
+        title: "Duties Allotment",
       ),
-
       body: Consumer<DutiesAllotmentViewModel>(
         builder: (context, viewModel, child) {
           final filteredDuties = viewModel.dutyList
@@ -301,21 +277,6 @@ class _DutiesAllotmentPageState extends State<DutiesAllotmentPage> {
               ),
 
               Expanded(
-                // child: RefreshIndicator(
-                //   onRefresh: () async {
-                //     final viewModel = Provider.of<DutiesAllotmentViewModel>(context, listen: false);
-                //     await viewModel.fetchData("duty", operationDate: _dateController.text);
-                //   },
-                //   child: _initialLoad || viewModel.isLoading
-                //       ? Center(child: CircularProgressIndicator())
-                //       : filteredDuties.isEmpty
-                //       ? ListView(
-                //     physics: AlwaysScrollableScrollPhysics(),
-                //     children: [
-                //       SizedBox(height: 200),
-                //       Center(child: Text("No Assigned duties found")),
-                //     ],
-                //   )
                 child: RefreshIndicator(
                     onRefresh: () async {
                       final viewModel = Provider.of<DutiesAllotmentViewModel>(context, listen: false);

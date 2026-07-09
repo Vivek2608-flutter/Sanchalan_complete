@@ -20,13 +20,13 @@ class DriverAddPage extends StatelessWidget {
 
     if (args != null) {
 
-      driverAddViewModel.driverId = args['id'];
+      // driverAddViewModel.driverId = args['id'];
       driverAddViewModel.driverMobileController.text = args['mobileNumber']?.toString() ?? '';
       driverAddViewModel.adharCardController.text = args['aadhaarNumber']?.toString() ?? '';
 
     }
 
-    print('Driver ID in AddDriver Screen: ${driverAddViewModel.driverId}');
+    // print('Driver ID in AddDriver Screen: ${driverAddViewModel.driverId}');
 
     Widget buildInputField({
       required String label,

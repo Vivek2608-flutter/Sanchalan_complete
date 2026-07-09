@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:qtloads_sanchalan/Utils/CommonAppBar.dart';
 import 'package:qtloads_sanchalan/Utils/size_config.dart';
 
 import '../../../../view_models/Dashboard/Opeartions_ViewModel/Vehicle_Availability/SpareViewModel.dart';
@@ -165,17 +166,20 @@ class _AddSpareVehicleState extends State<AddSpareVehicle> {
     final availableShifts = vehicleList.map((v) => v['shift']).toSet().toList();
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Color(0xFF00559D),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: Colors.white, size: SizeConfig.adaptiveIconSize(20)),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          "Add Spare Vehicle",
-          style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(20), color: Colors.white),
-        ),
+      appBar: CommonAppBar(
+        title: "Add Spare Vehicle",
       ),
+      // appBar: AppBar(
+      //   backgroundColor: Color(0xFF00559D),
+      //   leading: IconButton(
+      //     icon: Icon(Icons.arrow_back_ios, color: Colors.white, size: SizeConfig.adaptiveIconSize(20)),
+      //     onPressed: () => Navigator.of(context).pop(),
+      //   ),
+      //   title: Text(
+      //     "Add Spare Vehicle",
+      //     style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(20), color: Colors.white),
+      //   ),
+      // ),
       body: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: SizeConfig.adaptiveWidth(12),

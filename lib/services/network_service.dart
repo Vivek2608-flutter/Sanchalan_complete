@@ -1,60 +1,3 @@
-// import 'dart:async';
-// import 'package:connectivity_plus/connectivity_plus.dart';
-// import 'package:flutter/material.dart';
-//
-// class NetworkService extends ChangeNotifier {
-//   final Connectivity _connectivity = Connectivity();
-//   StreamSubscription<List<ConnectivityResult>>? _subscription;
-//
-//   void initialize(BuildContext context) {
-//     _subscription = _connectivity.onConnectivityChanged.listen((results) {
-//       if (results.isEmpty || results.contains(ConnectivityResult.none)) {
-//         _showTopSnackBar(context, 'No Internet Connection', Colors.red);
-//       } else {
-//         _checkInternetSpeed(context);
-//       }
-//     });
-//   }
-//
-//   Future<void> _checkInternetSpeed(BuildContext context) async {
-//     try {
-//       final stopwatch = Stopwatch()..start();
-//       final results = await _connectivity.checkConnectivity();
-//       stopwatch.stop();
-//
-//       final int responseTime = stopwatch.elapsedMilliseconds;
-//
-//       if (!results.contains(ConnectivityResult.none)) {
-//         if (responseTime > 1000) {
-//           _showTopSnackBar(context, 'Slow Internet Connection', Colors.orange);
-//         } else {
-//           _showTopSnackBar(context, 'Internet Restored', Colors.green);
-//         }
-//       }
-//     } catch (e) {
-//       _showTopSnackBar(context, 'Error checking internet speed', Colors.red);
-//     }
-//   }
-//
-//   void _showTopSnackBar(BuildContext context, String message, Color color) {
-//     final scaffoldMessenger = ScaffoldMessenger.of(context);
-//     scaffoldMessenger.showSnackBar(
-//       SnackBar(
-//         content: Text(message),
-//         backgroundColor: color,
-//         duration: Duration(seconds: 2),
-//         behavior: SnackBarBehavior.floating,
-//         margin: EdgeInsets.all(16),
-//       ),
-//     );
-//   }
-//
-//   void dispose() {
-//     _subscription?.cancel();
-//
-//   }
-// }
-
 import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
@@ -96,7 +39,7 @@ class NetworkService extends ChangeNotifier {
       final int responseTime = stopwatch.elapsedMilliseconds;
 
       if (results != ConnectivityResult.none) {
-        if (responseTime > 1000) {
+        if (responseTime > 2000) {
           // Slow internet
           _updateBanner('Slow Internet Connection', Colors.orange);
         } else {

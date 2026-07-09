@@ -23,6 +23,7 @@ class Driver {
   final String aadhaarCardPhoto;
   final String aadhaarCardPhotoBack;
   final String licencePhoto;
+  final String id_proof;
 
   Driver({
     required this.driverId,
@@ -47,6 +48,7 @@ class Driver {
     required this.aadhaarCardPhoto,
     required this.aadhaarCardPhotoBack,
     required this.licencePhoto,
+    required this.id_proof,
   });
 
   factory Driver.fromJson(Map<String, dynamic> json) {
@@ -72,7 +74,8 @@ class Driver {
       validTill: json['valid_till'] ?? '',
       employmentDate: json['employment_date'] ?? '',
       aadhaarCard: json['adhar_card'] ?? '',
-      photoFile: json['photo_file'] ?? '',
+      photoFile: json['id_proof_file'] ?? json['photo_file'] ?? '',
+      id_proof: json['photo_file'] ?? '',
       aadhaarCardPhoto: json['adhar_card_photo'] ?? '',
       aadhaarCardPhotoBack: json['adhar_card_photo_back'] ?? '',
       licencePhoto: json['licence_photo'] ?? '',
@@ -82,10 +85,6 @@ class Driver {
   // Factory constructor for mapping specific API responses into Driver
   factory Driver.fromResponse(Map<String, dynamic> response) {
     return Driver(
-      // driverId: response['id'] ?? 0,  // Ensure it's an integer, default to 0 if missing
-      // company: response['company']?? 0,
-      // driverId: response['id'] is int ? response['id'] : int.tryParse(response['id']?.toString() ?? '0') ?? 0,
-      // company: response['company'] is int ? response['company'] : int.tryParse(response['company']?.toString() ?? '0') ?? 0,
       driverId: int.tryParse(response['id']?.toString() ?? '0') ?? 0,
       company: int.tryParse(response['company']?.toString() ?? '0') ?? 0,
       branch: response['branch']??'',
@@ -104,7 +103,8 @@ class Driver {
       driverAllotment: response['driver_allotment'] ?? '',
       isDriverVerified: response['is_driver_verified'] == 1,
       driverCode: response['driver_code'] ?? '',
-      photoFile: response['photo_file'] ?? '',
+      photoFile: response['id_proof_file'] ?? response['photo_file'] ?? '',
+      id_proof: response['photo_file'] ?? '',
       aadhaarCardPhoto: response['aadhaar_card_photo'] ?? '',
       aadhaarCardPhotoBack: response['aadhaar_card_photo_back'] ?? '',
       licencePhoto: response['licence_photo'] ?? '',
@@ -127,7 +127,8 @@ class Driver {
       'validTill': validTill,
       'employmentDate': employmentDate,
       'aadhaarCard': aadhaarCard,
-      'photoFile': photoFile,
+      'id_proof_file': photoFile,
+      'id_proof' : id_proof,
       'aadhaarCardPhoto': aadhaarCardPhoto,
       'aadhaarCardPhotoBack': aadhaarCardPhotoBack,
       'licencePhoto': licencePhoto,

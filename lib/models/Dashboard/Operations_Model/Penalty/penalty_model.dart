@@ -5,6 +5,7 @@ class PenaltyPoint {
   final String type;
   final String depot;
   final String date;
+  final String addedDate;
   final String pointPicture;
   final String incidentName;
   final String penaltyStatus;
@@ -28,6 +29,7 @@ class PenaltyPoint {
     required this.type,
     required this.depot,
     required this.date,
+    required this.addedDate,
     required this.pointPicture,
     required this.incidentName,
     required this.penaltyStatus,
@@ -53,6 +55,7 @@ class PenaltyPoint {
       type: json['type'] ?? 'N/A',
       depot: json['depot'] ?? 'N/A',
       date: json['date'] ?? '',
+      addedDate: json['added_date'] ?? '',
       pointPicture: json['point_picture'] ?? '',
       incidentName: json['incident_name'] ?? 'Unknown',
       penaltyStatus: json['penalty_Status'] ?? 'Open',
@@ -70,4 +73,15 @@ class PenaltyPoint {
 
     );
   }
+
+  int get projectValue => project;
+
+  /// Project 1
+  bool get isProject1 => projectValue == 1;
+
+  /// Project 2 or 3
+  bool get isProject23 => projectValue == 2 || projectValue == 3;
+
+  /// Project 2 or more
+  bool get isProject2Plus => projectValue >= 2;
 }

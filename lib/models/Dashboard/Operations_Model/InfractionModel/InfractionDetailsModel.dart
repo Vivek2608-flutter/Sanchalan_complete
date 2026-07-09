@@ -58,17 +58,7 @@ class DepotDetail {
     required this.project,
   });
 
-  // factory DepotDetail.fromJson(Map<String, dynamic> json) {
-  //   return DepotDetail(
-  //     name: json['name'],
-  //     // rate: (json['rate'] as num).toDouble(),
-  //     rate: (json['rate'] as num?)?.toDouble() ?? 0.0,
-  //     concessioner: json['concessioner'],
-  //     agency: json['agency'],
-  //     type: json['type'],
-  //     project: json['project'],
-  //   );
-  // }
+
   factory DepotDetail.fromJson(Map<String, dynamic> json) {
     return DepotDetail(
       name: json['name']?.toString() ?? "Unknown",
@@ -99,14 +89,7 @@ class IncidentPoints {
     required this.penaltyAmount,
   });
 
-  // factory IncidentPoints.fromJson(Map<String, dynamic> json) {
-  //   return IncidentPoints(
-  //     point: int.tryParse(json['point'].toString()) ?? 0, // ✅ Converts String to int safely
-  //     incident: json['incident'] ?? "Unknown Incident",
-  //     penalty: json['penalty'] == "Yes", // ✅ Converts "Yes" / "No" to bool
-  //     penaltyAmount: int.tryParse(json['penalty_amount'].toString()) ?? 0, // ✅ Converts String to int safely
-  //   );
-  // }
+
   factory IncidentPoints.fromJson(Map<String, dynamic> json) {
     return IncidentPoints(
       point: int.tryParse(json['point']?.toString() ?? '') ?? 0,

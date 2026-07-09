@@ -15,7 +15,7 @@ import '../../../services/api_service.dart';
 import 'DriverViewModel.dart';
 
 class DriverAddViewModel extends ChangeNotifier {
-  int? driverId;
+  // int? driverId;
   TextEditingController driverNameController = TextEditingController();
   TextEditingController fatherNameController = TextEditingController();
   TextEditingController driverMobileController = TextEditingController();
@@ -35,11 +35,11 @@ class DriverAddViewModel extends ChangeNotifier {
   // String? adharCardPhotoBack;
   // String? licencePhoto;
 
-  void setDriverId(int id) {
-    driverId = id;
-    notifyListeners();
-  }
-  DriverAddViewModel({this.driverId});
+  // void setDriverId(int id) {
+  //   driverId = id;
+  //   notifyListeners();
+  // }
+  // DriverAddViewModel({this.driverId});
 
   final ImagePicker _picker = ImagePicker();
 
@@ -583,7 +583,6 @@ class DriverAddViewModel extends ChangeNotifier {
 
     Map<String, dynamic> requestBody = {
       'type': 'driver',
-      'id': driverId.toString(),
       'driver_name': driverNameController.text.trim(),
       'father_name': fatherNameController.text.trim(),
       'driver_mobile': driverMobileController.text.trim(),
@@ -597,12 +596,24 @@ class DriverAddViewModel extends ChangeNotifier {
 
     List<MapEntry<String, File>> files = [];
 
-    if (photoFile != null) files.add(MapEntry('photo_file', File(photoFile!.path)));
+    if (photoFile != null) files.add(MapEntry('id_proof_file', File(photoFile!.path)));
     if (adharCardPhoto != null) files.add(MapEntry('adhar_card_photo', File(adharCardPhoto!.path)));
     if (adharCardPhotoBack != null) files.add(MapEntry('adhar_card_photo_back', File(adharCardPhotoBack!.path)));
     if (licencePhoto != null) files.add(MapEntry('licence_photo', File(licencePhoto!.path)));
 
     List<String> allowedExtensions = ['png', 'jpg', 'jpeg', 'pdf'];
+    // bool allFilesUploaded = true;
+
+    List<MapEntry<String, File>> validFiles = [];
+    for (var file in files) {
+      String fileExtension = file.value.path.split('.').last.toLowerCase();
+      if (!allowedExtensions.contains(fileExtension)) {
+        debugPrint("⚠️ Skipping unsupported file type: ${file.value.path}");
+        continue;
+      }
+      validFiles.add(file);
+    }
+
     bool allFilesUploaded = true;
 
     // Show loading indicator
@@ -615,32 +626,35 @@ class DriverAddViewModel extends ChangeNotifier {
     );
 
     try {
-      for (var file in files) {
-        String fileExtension = file.value.path.split('.').last.toLowerCase();
-        if (!allowedExtensions.contains(fileExtension)) {
-          debugPrint("⚠️ Skipping unsupported file type: ${file.value.path}");
-          continue;
-        }
+      // for (var file in files) {
+      //   String fileExtension = file.value.path.split('.').last.toLowerCase();
+      //   if (!allowedExtensions.contains(fileExtension)) {
+      //     debugPrint("⚠️ Skipping unsupported file type: ${file.value.path}");
+      //     continue;
+      //   }
 
-        debugPrint("📂 Uploading File: ${file.key} - ${file.value.path}");
+        // debugPrint("📂 Uploading File: ${file.key} - ${file.value.path}");
+      debugPrint("📂 Uploading Files: ${validFiles.map((e) => e.key).toList()}");
 
         await ApiService().sendMultipartDataWithFiles(
           endpoint: 'updatedetails.php',
           token: token,
           requestBody: requestBody,
           //files: [file],
-          files: files,
+          files: validFiles,
           onSuccess: (response) {
-            debugPrint("✅ File Uploaded Successfully: ${file.key}");
+            // debugPrint("✅ File Uploaded Successfully: ${file.key}");
+            debugPrint("✅ File Uploaded Successfully: ${validFiles.map((e) => e.key).toList()}");
           },
           onError: (error) {
-            debugPrint("❌ Failed to Upload: ${file.key} - $error");
+            // debugPrint("❌ Failed to Upload: ${file.key} - $error");
+            debugPrint("❌ Failed to Upload: ${validFiles.map((e) => e.key).toList()}");
             allFilesUploaded = false;
           },
         );
 
         await Future.delayed(Duration(seconds: 1)); // Prevent API overload
-      }
+      // }
 
       // Close loading dialog
       Navigator.pop(context);

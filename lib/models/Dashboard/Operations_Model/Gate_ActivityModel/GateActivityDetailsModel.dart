@@ -18,6 +18,9 @@ class GateActivityDetailsModel {
   final String? OperationDate;
   final String DriverPhoto;
   final String ConductorPhoto;
+  final String fuelType;
+  final String ETM;
+  final String ETMStatus;
   final List<LateOutReason> lateOutReasons;
 
 
@@ -41,6 +44,9 @@ class GateActivityDetailsModel {
     this.actInSheddingSoc,
     required this.DriverPhoto,
     required this.ConductorPhoto,
+    required this.fuelType,
+    required this.ETM,
+    required this.ETMStatus,
     required this.lateOutReasons,
   });
 
@@ -65,6 +71,9 @@ class GateActivityDetailsModel {
       actInSheddingSoc: json['act_in_shedding_soc']?.toString(),
       DriverPhoto: json['driver_pic'].toString(),
       ConductorPhoto: json['conductor_pic'].toString(),
+      fuelType: json['fuel_type'].toString(),
+      ETM: json['etm'].toString(),
+      ETMStatus: json['etm_status'].toString(),
       lateOutReasons: (json['late_out_reasons'] as List<dynamic>?)
           ?.map((e) => LateOutReason.fromJson(e))
           .toList() ??

@@ -257,7 +257,9 @@ class _ConductorDetailsPageState extends State<ConductorDetailsPage> {
       backgroundColor: Color(0xFF00559D),
       child: Icon(isEditing ? Icons.check : Icons.edit, color: Colors.white),
     ),
-      bottomNavigationBar: LayoutBuilder(
+      bottomNavigationBar:  (_buildBottomButtons(conductor).isEmpty)
+          ? null // No bottom bar if no buttons
+          : LayoutBuilder(
         builder: (context, constraints) {
           return BottomAppBar(
             child: Container(
@@ -1087,7 +1089,7 @@ class _ConductorDetailsPageState extends State<ConductorDetailsPage> {
 
             // Step 1: Call API to verify driver
             final verificationResponse = await ApiService().postRequest<Map<String, dynamic>>(
-              'changestatus.php', // Assuming the endpoint is 'verifydriver'
+              'changeStatus.php', // Assuming the endpoint is 'verifydriver'
               body: {
                 'type': 'conductor',
                 'id': conductor.conductorId,

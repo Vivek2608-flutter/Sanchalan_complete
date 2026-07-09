@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import '../../Utils/image_utils.dart';
 import '../../models/SignUp_Model/depotModel.dart';
-import '../../services/api_service.dart';
+import '../../services/api_service_new.dart';
 
 class SignUpViewModel extends ChangeNotifier {
   bool _isLoading = false;

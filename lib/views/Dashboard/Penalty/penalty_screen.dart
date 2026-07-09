@@ -7,19 +7,12 @@ import '../../../Utils/app_text_styles.dart';
 import '../../../view_models/Dashboard/Opeartions_ViewModel/Penalty/penalty_viewmodel.dart';
 import 'PenaltyDetailScreen.dart';
 
-
-
 class PenaltyScreen extends StatelessWidget {
   const PenaltyScreen({super.key});
-
-
-
-  // final int project;
 
   @override
   Widget build(BuildContext context) {
     final Color paletteColor = Colors.blue.shade50;
-
     return ChangeNotifierProvider(
       create: (_) => PenaltyViewModel()..fetchPenalties(),
       child: Scaffold(
@@ -90,7 +83,6 @@ class PenaltyScreen extends StatelessWidget {
           ],
 
 
-
         ),
         body: Consumer<PenaltyViewModel>(
           builder: (context, viewModel, _) {
@@ -110,8 +102,8 @@ class PenaltyScreen extends StatelessWidget {
                   || (item.penaltyStatus?.toLowerCase() == viewModel.selectedStatusFilter!.toLowerCase());
               return matchesSearch && matchesStatus;
             }).toList();
-
-            final project = viewModel.penalties.isNotEmpty ? viewModel.penalties.first.project : 0;
+            ///working code 30-01-2026
+            // final project = viewModel.penalties.isNotEmpty ? viewModel.penalties.first.project : 0;
 
 
             return Column(
@@ -207,24 +199,50 @@ class PenaltyScreen extends StatelessWidget {
                 //     ),
                 //   ),
                 // ),
+                ///working code for project 1,2,3 (30-1-2026)
+                // Padding(
+                //   padding: EdgeInsets.symmetric(horizontal: SizeConfig.adaptiveWidth(12), vertical: SizeConfig.adaptiveHeight(6)),
+                //   child: SingleChildScrollView(
+                //     scrollDirection: Axis.horizontal,
+                //     child: Row(
+                //       children: [
+                //         _buildStatusCard(context, 'All', null, viewModel),
+                //
+                //         // Show 'Penalty' only if project is NOT 2 or 3
+                //         if (viewModel.penalties.isNotEmpty &&
+                //             viewModel.penalties.first.project != 2 &&
+                //             viewModel.penalties.first.project != 3)
+                //           _buildStatusCard(context, 'Penalty', 'penalty', viewModel),
+                //
+                //         // Show 'Closed' only if project is NOT 1
+                //         if (viewModel.penalties.isNotEmpty &&
+                //             viewModel.penalties.first.project != 1)
+                //           _buildStatusCard(context, 'Closed', 'closed', viewModel),
+                //
+                //         _buildStatusCard(context, 'Ignore', 'ignore', viewModel),
+                //         _buildStatusCard(context, 'Open', 'open', viewModel),
+                //       ],
+                //     ),
+                //   ),
+                // ),
+
+                ///end 30-01-2026
 
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: SizeConfig.adaptiveWidth(12), vertical: SizeConfig.adaptiveHeight(6)),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: SizeConfig.adaptiveWidth(12),
+                    vertical: SizeConfig.adaptiveHeight(6),
+                  ),
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
                         _buildStatusCard(context, 'All', null, viewModel),
 
-                        // Show 'Penalty' only if project is NOT 2 or 3
-                        if (viewModel.penalties.isNotEmpty &&
-                            viewModel.penalties.first.project != 2 &&
-                            viewModel.penalties.first.project != 3)
+                        if (viewModel.isProject1)
                           _buildStatusCard(context, 'Penalty', 'penalty', viewModel),
 
-                        // Show 'Closed' only if project is NOT 1
-                        if (viewModel.penalties.isNotEmpty &&
-                            viewModel.penalties.first.project != 1)
+                        if (viewModel.isProject2Plus)
                           _buildStatusCard(context, 'Closed', 'closed', viewModel),
 
                         _buildStatusCard(context, 'Ignore', 'ignore', viewModel),
@@ -233,8 +251,6 @@ class PenaltyScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-
-
                 /// Penalty List
                 Expanded(
                   child: RefreshIndicator(
@@ -429,8 +445,14 @@ class PenaltyScreen extends StatelessWidget {
                                                     ),
                                                   );
 
-                                                  if (result == true) {
-                                                    Provider.of<PenaltyViewModel>(context, listen: false).fetchPenalties();
+                                                    // if (result == true && context.mounted) {
+                                                    //   Provider.of<PenaltyViewModel>(context, listen: false).fetchPenalties();
+                                                    // }
+                                                  if (result == true && context.mounted) {
+                                                    await Provider.of<PenaltyViewModel>(
+                                                      context,
+                                                      listen: false,
+                                                    ).fetchPenalties();
                                                   }
                                                 },
 
@@ -605,7 +627,6 @@ class PenaltyScreen extends StatelessWidget {
   }
 
 }
-
 
 
 
@@ -801,8 +822,6 @@ Future<void> showModernDateRangePicker(
 //     viewModel.updateDateRange(picked);
 //   }
 // }
-
-
 
 
 extension StringExt on String {

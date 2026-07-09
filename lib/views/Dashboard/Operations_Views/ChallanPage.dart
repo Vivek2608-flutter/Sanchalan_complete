@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:qtloads_sanchalan/Utils/CommonAppBar.dart';
 
 import '../../../view_models/Dashboard/Opeartions_ViewModel/ChallanViewModel.dart';
 import '../../../widgets/RefreshWidget.dart';
@@ -16,19 +17,22 @@ class _ChallanPageState extends State<ChallanPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Color(0xFF00559D),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: Colors.white), // iOS-like back icon
-          onPressed: () {
-            Navigator.pop(context); // Pop the current screen
-          },
-        ),
-        title: Text(
-          'Challan',
-          style: TextStyle(color: Colors.white), // White title text
-        ),
+      appBar: CommonAppBar(
+        title: "Challan",
       ),
+      // appBar: AppBar(
+      //   backgroundColor: Color(0xFF00559D),
+      //   leading: IconButton(
+      //     icon: Icon(Icons.arrow_back_ios, color: Colors.white), // iOS-like back icon
+      //     onPressed: () {
+      //       Navigator.pop(context); // Pop the current screen
+      //     },
+      //   ),
+      //   title: Text(
+      //     'Challan',
+      //     style: TextStyle(color: Colors.white), // White title text
+      //   ),
+      // ),
       body: Consumer<ChallanViewModel>(
         builder: (context, viewModel, child) {
           return RefreshWidget(

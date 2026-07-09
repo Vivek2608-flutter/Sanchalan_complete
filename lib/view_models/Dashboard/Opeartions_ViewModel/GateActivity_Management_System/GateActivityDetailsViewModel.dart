@@ -8,6 +8,8 @@ class GateActivityDetailsViewModel extends ChangeNotifier {
   bool isLoading = false;
   GateActivityDetailsModel? vehicleDetails;
 
+
+  //=============================GateActivity Details vehicle.php endpoint url api========================
   Future<void> fetchVehicleDetails(String vehicleNumber, String operationDate) async {
     isLoading = true;
     notifyListeners();
@@ -19,7 +21,7 @@ class GateActivityDetailsViewModel extends ChangeNotifier {
           "vehicle_code": vehicleNumber,
           "operation_date": operationDate,
         },
-        includeTokenInQuery: true,
+        includeTokenInQuery: false,
         onSuccess: (data) => data,
       );
 

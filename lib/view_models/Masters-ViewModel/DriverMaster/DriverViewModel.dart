@@ -242,6 +242,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../Utils/dio_utils.dart';
 import '../../../models/Dashboard/Masters_Model/DriverModel.dart';
 import '../../../services/api_service.dart';
 
@@ -363,6 +364,7 @@ class DriverViewModel extends ChangeNotifier {
   //   }
   // }
 
+  ///=========================== Driver api endpoint url Fetches and searches the Driver Master list=======================
   Future<void> fetchDrivers({bool isRefresh = false, String searchQuery = '', String searchBy = ''}) async {
     if (_isLoading || (!_hasMoreDrivers && !isRefresh)) return;
 
@@ -371,12 +373,14 @@ class DriverViewModel extends ChangeNotifier {
     _isLoading = true;
     _errorMessage = "";
     notifyListeners();
+    final dio = DioUtils().dio;
 
     try {
-      final Map<String, dynamic> response = await _apiService.fetchItems<Map<String, dynamic>>(
+      // final Map<String, dynamic> response = await _apiService.fetchItems<Map<String, dynamic>>(
+      final Map<String, dynamic> response = await _apiService.fetchSecureItems<Map<String, dynamic>>(
         'driver.php', // Endpoint for the first API
             (json) => json as Map<String, dynamic>,
-        includeTokenInQuery: true,
+        includeTokenInQuery: false,
       );
       print("API Response: $response");
 
@@ -533,7 +537,8 @@ class DriverViewModel extends ChangeNotifier {
         searchBy: query, // Pass search criteria dynamically.
       };
 
-      final response = await _apiService.fetchItems<Map<String, dynamic>>(
+      // final response = await _apiService.fetchItems<Map<String, dynamic>>(
+      final response = await _apiService.fetchSecureItems<Map<String, dynamic>>(
         'driver.php',
             (json) => json as Map<String, dynamic>,
         queryParams: queryParams,

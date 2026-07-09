@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../services/network_service.dart'; // Import your NetworkService
+import '../services/network_service.dart'; // Import your NetworkService.
 
 class GlobalScaffold extends StatelessWidget {
   final Widget child;

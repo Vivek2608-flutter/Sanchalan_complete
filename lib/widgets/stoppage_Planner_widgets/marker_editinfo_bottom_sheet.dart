@@ -608,6 +608,8 @@ import '../../models/Dashboard/Operations_Model/Stoppage Classification/stoppage
 import '../../view_models/Dashboard/Opeartions_ViewModel/Stoppage Classification/map_view_model.dart';
 import '../../views/Dashboard/Operations_Views/Stoppage Classification/POISearchWidget.dart';
 import '../../views/Dashboard/Operations_Views/Stoppage Classification/SaveLocationPageNew.dart';
+import '../../views/Dashboard/Operations_Views/Stoppage Classification/UpdateStoppageNew.dart';
+import '../../views/Dashboard/Operations_Views/Stoppage Classification/UpdateStoppagePage.dart';
 
 
 class MarkerEditinfoBottomSheet extends StatelessWidget {
@@ -666,7 +668,7 @@ class MarkerEditinfoBottomSheet extends StatelessWidget {
                   Text("📍 ", style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(16))),
                   Flexible(
                     child: Text(
-                      locationModel.address,
+                      locationModel.stoppageCode,
                       style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(14)),
                     ),
                   ),
@@ -685,8 +687,6 @@ class MarkerEditinfoBottomSheet extends StatelessWidget {
                 ],
               ),
               SizedBox(height: SizeConfig.adaptiveHeight(12)),
-
-
 
               const POISearchWidget(),
               SizedBox(height: SizeConfig.adaptiveHeight(12)),
@@ -769,12 +769,12 @@ class MarkerEditinfoBottomSheet extends StatelessWidget {
                           final result = await Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => SaveLocationPageNew(
+                              builder: (_) => UpdateStoppageNew(
                                 location: locationModel,
-                                isDatabaseLocation: vm.searchMode == 'database',
-                                shapeType: shapeType,
-                                radius: radius,
-                                polygonPoints: polygonPoints,
+                                // isDatabaseLocation: vm.searchMode == 'database',
+                                // shapeType: shapeType,
+                                // radius: radius,
+                                // polygonPoints: polygonPoints,
                               ),
                             ),
                           );

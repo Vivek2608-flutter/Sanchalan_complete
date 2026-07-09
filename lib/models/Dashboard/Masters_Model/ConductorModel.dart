@@ -71,8 +71,8 @@ class Conductor   {
       workingType: json['type'] ?? '',
       aadhaarCard: json['adhar_card'] ?? '',
       photoFile: json['photo_file'] ?? '',
-      aadhaarCardPhoto: json['aadhaar_file_front'] ?? '',
-      aadhaarCardPhotoBack: json['aadhaar_file_back'] ?? '',
+      aadhaarCardPhoto: json['aadhaar_front'] ?? '',
+      aadhaarCardPhotoBack: json['aadhaar_back'] ?? '',
       licensePhoto: json['conductor_license'] ?? '',
     );
   }
@@ -126,8 +126,8 @@ class Conductor   {
       workingType: response['type'] ?? '',
       aadhaarCard: response['adhar_card'] ?? '',
       photoFile: response['photo_file'] ?? '',
-      aadhaarCardPhoto: response['aadhaar_card_photo'] ?? '',
-      aadhaarCardPhotoBack: response['aadhaar_card_photo_back'] ?? '',
+      aadhaarCardPhoto: response['aadhaar_front'] ?? '',
+      aadhaarCardPhotoBack: response['aadhaar_back'] ?? '',
       licensePhoto: response['license_photo'] ?? '',
     );
   }

@@ -61,57 +61,6 @@ class _FleetStatusScreenState extends State<FleetStatusScreen> {
         .fetchData(type, selectedDate);
   }
 
-
-
-  // void _onShowMorePressed() {
-  //   showModalBottomSheet(
-  //     context: context,
-  //     shape: RoundedRectangleBorder(
-  //       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-  //     ),
-  //     isScrollControlled: true,
-  //     builder: (_) => DraggableScrollableSheet(
-  //       expand: false,
-  //       builder: (context, scrollController) {
-  //         return Padding(
-  //           padding: const EdgeInsets.all(16.0),
-  //           child: ListView(
-  //             controller: scrollController,
-  //             children: [
-  //               Center(
-  //                 child: Text("Additional Info",
-  //                     style: TextStyle(
-  //                       fontWeight: FontWeight.bold,
-  //                       fontSize: SizeConfig.adaptiveFontSize(16),
-  //                     )),
-  //               ),
-  //               Divider(),
-  //               // Example content – can be dynamic/shared data
-  //               ListTile(
-  //                 leading: Icon(Icons.info, color: Colors.blue),
-  //                 title: Text("Data source: Live operational feed",
-  //                     style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(13))),
-  //               ),
-  //               ListTile(
-  //                 leading: Icon(Icons.check_circle, color: Colors.green),
-  //                 title: Text("Data synced at: $selectedDate",
-  //                     style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(13))),
-  //               ),
-  //               SizedBox(height: 20),
-  //               ElevatedButton.icon(
-  //                 onPressed: () => Navigator.pop(context),
-  //                 icon: Icon(Icons.close),
-  //                 label: Text("Close"),
-  //               ),
-  //             ],
-  //           ),
-  //         );
-  //       },
-  //     ),
-  //   );
-  // }
-
-
   @override
   Widget build(BuildContext context) {
     SizeConfig.init(context);
@@ -209,6 +158,71 @@ class _FleetStatusScreenState extends State<FleetStatusScreen> {
               //   ),
               //
               // ),
+              // Padding(
+              //   padding: EdgeInsets.symmetric(
+              //     vertical: SizeConfig.adaptiveHeight(8),
+              //     horizontal: SizeConfig.adaptiveWidth(12),
+              //   ),
+              //   child: Row(
+              //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //     children: [
+              //       ToggleButtons(
+              //         isSelected: [
+              //           selectedType == 'fleetSummary',
+              //           selectedType == 'dutySummary'
+              //         ],
+              //         onPressed: (index) {
+              //           _changeType(index == 0 ? 'fleetSummary' : 'dutySummary');
+              //         },
+              //         borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(8)),
+              //         children: [
+              //           Padding(
+              //             padding: EdgeInsets.symmetric(
+              //                 horizontal: SizeConfig.adaptiveWidth(16)),
+              //             child: Text(
+              //               "Fleet Summary",
+              //               style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(14)),
+              //             ),
+              //           ),
+              //           Padding(
+              //             padding: EdgeInsets.symmetric(
+              //                 horizontal: SizeConfig.adaptiveWidth(16)),
+              //             child: Text(
+              //               "Duty Summary",
+              //               style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(14)),
+              //             ),
+              //           ),
+              //         ],
+              //       ),
+              //       ElevatedButton.icon(
+              //         onPressed: () {
+              //           Navigator.push(
+              //             context,
+              //             MaterialPageRoute(builder: (context) => ShowDetailsPage(selectedDate: selectedDate)),
+              //           );
+              //         },
+              //         icon: Icon(Icons.arrow_right_rounded, size: SizeConfig.adaptiveIconSize(16)),
+              //         label: Text(
+              //           "Show Details",
+              //           style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(13)),
+              //         ),
+              //         style: ElevatedButton.styleFrom(
+              //           foregroundColor: Colors.white,
+              //           backgroundColor: Colors.deepOrange,
+              //           shape: RoundedRectangleBorder(
+              //             borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(12)),
+              //           ),
+              //           padding: EdgeInsets.symmetric(
+              //             horizontal: SizeConfig.adaptiveWidth(16),
+              //             vertical: SizeConfig.adaptiveHeight(8),
+              //           ),
+              //         ),
+              //       ),
+              //
+              //
+              //     ],
+              //   ),
+              // ),
               Padding(
                 padding: EdgeInsets.symmetric(
                   vertical: SizeConfig.adaptiveHeight(8),
@@ -217,51 +231,81 @@ class _FleetStatusScreenState extends State<FleetStatusScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    ToggleButtons(
-                      isSelected: [
-                        selectedType == 'fleetSummary',
-                        selectedType == 'dutySummary'
-                      ],
-                      onPressed: (index) {
-                        _changeType(index == 0 ? 'fleetSummary' : 'dutySummary');
-                      },
-                      borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(8)),
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: SizeConfig.adaptiveWidth(16)),
-                          child: Text(
-                            "Fleet Summary",
-                            style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(14)),
+
+                    // ---------- UPDATED TO FIT WITHOUT OVERFLOW ----------
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: ToggleButtons(
+                          isSelected: [
+                            selectedType == 'fleetSummary',
+                            selectedType == 'dutySummary'
+                          ],
+                          onPressed: (index) {
+                            _changeType(index == 0
+                                ? 'fleetSummary'
+                                : 'dutySummary');
+                          },
+                          borderRadius: BorderRadius.circular(
+                            SizeConfig.adaptiveRadius(8),
                           ),
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: SizeConfig.adaptiveWidth(16),
+                              ),
+                              child: Text(
+                                "Fleet Summary",
+                                style: TextStyle(
+                                  fontSize: SizeConfig.adaptiveFontSize(14),
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: SizeConfig.adaptiveWidth(16),
+                              ),
+                              child: Text(
+                                "Duty Summary",
+                                style: TextStyle(
+                                  fontSize: SizeConfig.adaptiveFontSize(14),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: SizeConfig.adaptiveWidth(16)),
-                          child: Text(
-                            "Duty Summary",
-                            style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(14)),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
+
+                    SizedBox(width: 8),
+
                     ElevatedButton.icon(
                       onPressed: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) => ShowDetailsPage(selectedDate: selectedDate)),
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                ShowDetailsPage(selectedDate: selectedDate),
+                          ),
                         );
                       },
-                      icon: Icon(Icons.arrow_right_rounded, size: SizeConfig.adaptiveIconSize(16)),
+                      icon: Icon(
+                        Icons.arrow_right_rounded,
+                        size: SizeConfig.adaptiveIconSize(16),
+                      ),
                       label: Text(
                         "Show Details",
-                        style: TextStyle(fontSize: SizeConfig.adaptiveFontSize(13)),
+                        style: TextStyle(
+                          fontSize: SizeConfig.adaptiveFontSize(13),
+                        ),
                       ),
                       style: ElevatedButton.styleFrom(
                         foregroundColor: Colors.white,
                         backgroundColor: Colors.deepOrange,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(12)),
+                          borderRadius:
+                          BorderRadius.circular(SizeConfig.adaptiveRadius(12)),
                         ),
                         padding: EdgeInsets.symmetric(
                           horizontal: SizeConfig.adaptiveWidth(16),
@@ -269,11 +313,10 @@ class _FleetStatusScreenState extends State<FleetStatusScreen> {
                         ),
                       ),
                     ),
-
-
                   ],
                 ),
               ),
+
 
               SizedBox(height: SizeConfig.adaptiveHeight(12)),
               Expanded(

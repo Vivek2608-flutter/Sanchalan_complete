@@ -9,7 +9,8 @@ import '../../../../services/api_service.dart';
 
 class PenaltyViewModel extends ChangeNotifier {
   final ApiService _apiService = ApiService();
-
+  bool _isSubmitting = false;
+  bool get isSubmitting => _isSubmitting;
   List<PenaltyPoint> penalties = [];
   bool isLoading = false;
   String error = '';
@@ -59,27 +60,54 @@ class PenaltyViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-// Computed counts
-//   int get totalPenalty => penalties.where((e) => (e.penaltyStatus?.toLowerCase() ?? '') == 'penalty').length;
-//   int get totalClosed => penalties.where((e) => (e.penaltyStatus?.toLowerCase() ?? '') == 'closed').length;
-//   int get totalIgnore => penalties.where((e) => (e.penaltyStatus?.toLowerCase() ?? '') == 'ignore').length;
-//   int get totalOpen => penalties.where((e) => (e.penaltyStatus?.toLowerCase() ?? '') == 'open').length;
 
-  int get totalPenalty => penalties
-      .where((e) => (e.penaltyStatus?.toLowerCase() ?? '') == 'penalty' && e.project != 2)
-      .length;
+  // 🔹 ADD HERE ⬇️
+  int get project {
+    if (penalties.isEmpty) return 0;
+    return penalties.first.project ?? 0;
+  }
 
-  int get totalClosed => penalties
-      .where((e) => (e.penaltyStatus?.toLowerCase() ?? '') == 'closed' && e.project != 1)
-      .length;
+  bool get isProject1 => project == 1;
+  bool get isProject2Plus => project >= 2;
+
+// 🔹 Computed counts ⬇️
+  int get totalPenalty {
+    if (!isProject1) return 0;
+    return penalties
+        .where((e) => (e.penaltyStatus?.toLowerCase() ?? '') == 'penalty')
+        .length;
+  }
+
+  int get totalClosed {
+    if (!isProject2Plus) return 0;
+    return penalties
+        .where((e) => (e.penaltyStatus?.toLowerCase() ?? '') == 'closed')
+        .length;
+  }
 
   int get totalIgnore => penalties
-      .where((e) => (e.penaltyStatus?.toLowerCase() ?? '') == 'ignore').length; // Ignore/show all projects
+      .where((e) => (e.penaltyStatus?.toLowerCase() ?? '') == 'ignore')
+      .length;
+
   int get totalOpen => penalties
-      .where((e) => (e.penaltyStatus?.toLowerCase() ?? '') == 'open').length;   // Open/show all projects
+      .where((e) => (e.penaltyStatus?.toLowerCase() ?? '') == 'open')
+      .length;
+
+  // int get totalPenalty => penalties
+  //     .where((e) => (e.penaltyStatus?.toLowerCase() ?? '') == 'penalty' && e.project != 2)
+  //     .length;
+  //
+  // int get totalClosed => penalties
+  //     .where((e) => (e.penaltyStatus?.toLowerCase() ?? '') == 'closed' && e.project != 1)
+  //     .length;
+  //
+  // int get totalIgnore => penalties
+  //     .where((e) => (e.penaltyStatus?.toLowerCase() ?? '') == 'ignore').length; // Ignore/show all projects
+  // int get totalOpen => penalties
+  //     .where((e) => (e.penaltyStatus?.toLowerCase() ?? '') == 'open').length;   // Open/show all projects
 
 
-
+//======================Penalty endpoint api Lists fines and penalties for staff==========================
   Future<void> fetchPenalties() async {
     isLoading = true;
     error = '';
@@ -94,7 +122,7 @@ class PenaltyViewModel extends ChangeNotifier {
           'from_date': selectedDateRange.start.toIso8601String().split('T').first,
           'to_date': selectedDateRange.end.toIso8601String().split('T').first,
         },
-        includeTokenInQuery: true,
+        includeTokenInQuery: false,
         onSuccess: (data) => data,
       );
 
@@ -131,7 +159,7 @@ class PenaltyViewModel extends ChangeNotifier {
       else {
         final List<dynamic> rawList = response['${type}_points'] ?? [];
 
-        print('📌 $type Points: ${rawList.length}');
+        print(' $type Points: ${rawList.length}');
 
         tempPenalties = rawList.map((item) => PenaltyPoint.fromJson(item)..recordType = type).toList();
       }
@@ -145,78 +173,227 @@ class PenaltyViewModel extends ChangeNotifier {
 
       penalties = tempPenalties;
     } catch (e) {
-      error = e.toString();
+      // error = e.toString();
+      error = e.toString().replaceFirst('Exception: ', '');
     }
 
     isLoading = false;
     notifyListeners();
   }
 
+  //====================Penalty details api endpoint Closes a penalty with evidence (Multipart)=========================
   Future<void> submitPenalty({
     required int id,
-    required int project, // 1 or 2
+    required int project,
     String action = 'Closed',
     String closingRemark = '',
-    File? closingDoc, // Optional file
-    String? closingDate,
+    File? closingDoc,
+    DateTime? closingDateTime,
     VoidCallback? onSuccess,
     Function(String)? onError,
   }) async {
+    // ✅ Double API call prevent
+    if (_isSubmitting) return;
+
+    _isSubmitting = true;
     isLoading = true;
     error = '';
     notifyListeners();
 
     try {
       final token = await _apiService.getToken();
-      if (token == null) throw Exception("Token is missing.");
 
-      // 🔧 Build base body
+      if (token == null) {
+        throw Exception('Token is missing.');
+      }
+
+      // ✅ Closing date validation
+      if (closingDateTime != null) {
+        final minAllowed =
+        DateTime.now().subtract(const Duration(days: 3));
+
+        if (closingDateTime.isBefore(minAllowed)) {
+          throw Exception(
+            'Closing date cannot be older than 72 hours (3 days).',
+          );
+        }
+      }
+
+      // ✅ Request Body
       final Map<String, dynamic> requestBody = {
         'id': id,
         'type': 'infraction',
         'project': project,
         'action': action,
+        'closing_remark': closingRemark,
+        'closing_date': DateFormat(
+          'yyyy-MM-dd HH:mm:ss',
+        ).format(
+          closingDateTime ?? DateTime.now(),
+        ),
       };
 
-      // 🎯 Always add closing fields (if empty, still send)
-      requestBody.addAll({
-        'closing_remark': closingRemark,
-        'closing_date': DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now()),
-      });
+      debugPrint('REQUEST BODY => $requestBody');
 
-      // 🔗 Build file list (even if empty)
+      // ✅ Files
       final files = <MapEntry<String, File>>[];
+
       if (closingDoc != null) {
-        files.add(MapEntry('closing_doc', closingDoc));
+        files.add(
+          MapEntry(
+            'closing_doc',
+            closingDoc,
+          ),
+        );
       }
 
-      // 📡 Send as multipart for both projects
+      // ✅ API Call
       await _apiService.sendMultipartDataWithFiles(
-        endpoint: 'addPenalty.php',
+        endpoint: 'addPenaltynew.php',
         token: token,
         requestBody: requestBody,
         files: files,
-        onSuccess: (response) {
-          debugPrint("✅ Penalty submitted: $response");
+
+        onSuccess: (response) async {
+          debugPrint(
+            '✅ Penalty submitted: $response',
+          );
+
+          await fetchPenalties();
+
           onSuccess?.call();
-          fetchPenalties();
         },
-        onError: (e) {
-          error = e.toString();
-          onError?.call(error);
+
+        onError: (message) {
+          error = message;
+          onError?.call(message);
           notifyListeners();
         },
       );
     } catch (e) {
-      error = e.toString();
-      onError?.call(error);
+      final message = e
+          .toString()
+          .replaceFirst('Exception: ', '');
+
+      error = message;
+      onError?.call(message);
+    } finally {
+      // ✅ Always execute
+      isLoading = false;
+      _isSubmitting = false;
+      notifyListeners();
     }
-
-    isLoading = false;
-    notifyListeners();
   }
-
-
+// Future<void> submitPenalty({
+  //   required int id,
+  //   required int project,
+  //   String action = 'Closed',
+  //   String closingRemark = '',
+  //   File? closingDoc,
+  //   DateTime? closingDateTime,
+  //   VoidCallback? onSuccess,
+  //   Function(String)? onError,
+  // }) async {
+  //   // Double click se multiple request rokne ke liye
+  //   if (_isSubmitting) return;
+  //   _isSubmitting = true;
+  //   isLoading = true;
+  //   error = '';
+  //   notifyListeners();
+  //
+  //   try {
+  //     final token = await _apiService.getToken();
+  //     if (token == null) {
+  //       throw Exception("Token is missing.");
+  //     }
+  //
+  //     // Validation
+  //     if (closingDateTime != null) {
+  //       final minAllowed =
+  //       DateTime.now().subtract(const Duration(days: 3));
+  //
+  //       if (closingDateTime.isBefore(minAllowed)) {
+  //         const message =
+  //             'Closing date cannot be older than 72 hours (3 days).';
+  //
+  //         error = message;
+  //         _isSubmitting = false;
+  //         isLoading = false;
+  //         onError?.call(message);
+  //         notifyListeners();
+  //         return;
+  //       }
+  //     }
+  //
+  //     final Map<String, dynamic> requestBody = {
+  //       'id': id,
+  //       'type': 'infraction',
+  //       'project': project,
+  //       'action': action,
+  //       'closing_remark': closingRemark,
+  //       'closing_date': DateFormat(
+  //         'yyyy-MM-dd HH:mm:ss',
+  //       ).format(
+  //         closingDateTime ?? DateTime.now(),
+  //       ),
+  //     };
+  //
+  //     print('REQUEST BODY => $requestBody');
+  //
+  //     final files = <MapEntry<String, File>>[];
+  //
+  //     if (closingDoc != null) {
+  //       files.add(
+  //         MapEntry(
+  //           'closing_doc',
+  //           closingDoc,
+  //         ),
+  //       );
+  //     }
+  //
+  //     await _apiService.sendMultipartDataWithFiles(
+  //       endpoint: 'addPenaltynew.php',
+  //       token: token,
+  //       requestBody: requestBody,
+  //       files: files,
+  //
+  //       onSuccess: (response) async {
+  //         print(
+  //           "Penalty submitted: $response",
+  //         );
+  //
+  //         // Latest data lekar aao
+  //         await fetchPenalties();
+  //         onSuccess?.call();
+  //
+  //         _isSubmitting = false;
+  //         isLoading = false;
+  //         notifyListeners();
+  //       },
+  //
+  //       onError: (message) {
+  //         error = message;
+  //         _isSubmitting = false;
+  //         isLoading = false;
+  //         onError?.call(message);
+  //         notifyListeners();
+  //       },
+  //     );
+  //   } catch (e) {
+  //     final message =
+  //     e.toString().replaceFirst(
+  //       'Exception: ',
+  //       '',
+  //     );
+  //
+  //     error = message;
+  //     _isSubmitting = false;
+  //     isLoading = false;
+  //
+  //     onError?.call(message);
+  //     notifyListeners();
+  //   }
+  // }
 
 
 }

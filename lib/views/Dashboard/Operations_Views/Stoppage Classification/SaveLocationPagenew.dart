@@ -9,6 +9,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
+import 'package:qtloads_sanchalan/Utils/CommonAppBar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../Utils/dialog_utils.dart';
 import '../../../../Utils/size_config.dart';
@@ -68,6 +69,11 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
 
   String? _stoppageNameError;
 
+  late FocusNode _nameFocusNode;
+  String? _fetchedName;
+
+
+
 // Call this once after fetching initial data or setting _selectedParentStoppage
   void _saveOriginalValues() {
     if (_selectedParentStoppage != null) {
@@ -80,12 +86,7 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
   }
 
   final GlobalKey<FormState> _infraFormKeys = GlobalKey<FormState>();
-
-
-
   Map<String, String> _geoResults = {};
-
-
 
 ///manual fields
 
@@ -116,7 +117,7 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
   String _subLocality = '';
   String _district = '';
 
-
+  bool _nameEditedByUser = false;
 
 
   // late final SaveLocationViewModel _viewModel;
@@ -126,8 +127,6 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
 
   // Declare at the top of your widget
   final GlobalKey<FormState> _infraFormKey = GlobalKey<FormState>();
-
-
 
   // Future<List<LocationModel>> _getNearbyStoppages() async {
   //   final List<LocationModel> nearbyStoppages = [];
@@ -149,10 +148,6 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
   //
   //   return nearbyStoppages;
   // }
-
-
-
-
 
   double _calculateDistance(double lat1, double lon1, double lat2, double lon2) {
     const double earthRadius = 6371000; // meters
@@ -179,52 +174,102 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
   }
 
 
-  @override
-  void initState() {
-    super.initState();
-    viewModel = MapViewModel();
-    // _initViewModel();
-
-    // Make sure _selectedParentStoppage is set before saving original
-
-
-    // if (widget.location != null) {
-    //   _nearbyStoppagesFuture = _getNearbyStoppages();
-    // }
-    _nearbyStoppagesFuture = _getNearbyStoppages();
-
-
-
-    _aliasController.text = ''; // will set below after getting name
-    _districtController.text = '';
-
-
-
-    if (widget.isDatabaseLocation) {
-      _fetchGeocodingResults();
-      // From DB
-      _nameController.text = widget.location.name;
-      _aliasController.text = widget.location.name;
-      _stoppageCodeController.text = widget.location.stoppageCode;
-      _districtController.text = widget.location.address;
-    } else {
-      // Google Location
-      _fetchGeocodingResults();
-    }
-
-    ///manual fields
-    // _descriptionController.text = "${_nameController.text} | ${_suffix}";
-    _towardsController.text = ''; // Set manually if not found from API
-    _nameController.addListener(_updateStoppageDescription);
-    // _suffixController.addListener(_updateStoppageDescription);
-
-    _saveOriginalValues();
-  }
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   viewModel = MapViewModel();
+  //   // _initViewModel();
+  //
+  //   // Make sure _selectedParentStoppage is set before saving original
+  //
+  //
+  //   // if (widget.location != null) {
+  //   //   _nearbyStoppagesFuture = _getNearbyStoppages();
+  //   // }
+  //   _nearbyStoppagesFuture = _getNearbyStoppages();
+  //
+  //
+  //
+  //   _aliasController.text = ''; // will set below after getting name
+  //   _districtController.text = '';
+  //
+  //
+  //
+  //   if (widget.isDatabaseLocation) {
+  //     _fetchGeocodingResults();
+  //     // From DB
+  //     _nameController.text = widget.location.name;
+  //     _aliasController.text = widget.location.name;
+  //     _stoppageCodeController.text = widget.location.stoppageCode;
+  //     _districtController.text = widget.location.address;
+  //   } else {
+  //     // Google Location
+  //     _fetchGeocodingResults();
+  //   }
+  //
+  //   ///manual fields
+  //   // _descriptionController.text = "${_nameController.text} | ${_suffix}";
+  //   _towardsController.text = ''; // Set manually if not found from API
+  //   _nameController.addListener(_updateStoppageDescription);
+  //   // _suffixController.addListener(_updateStoppageDescription);
+  //
+  //   _saveOriginalValues();
+  //
+  //
+  // }
 
   // void _updateStoppageDescription() {
   //   _descriptionController.text = "${_nameController.text} | $_suffix";
   // }
 
+
+  @override
+  void initState() {
+    super.initState();
+    viewModel = MapViewModel();
+    _nearbyStoppagesFuture = _getNearbyStoppages();
+
+    // Listen for user typing in name
+    _nameController.addListener(() {
+      _nameEditedByUser = true;
+      _updateStoppageDescription();
+    });
+
+    _towardsController.text = '';
+    // _fetchedName = null;
+
+    _nameFocusNode = FocusNode();
+    _nameFocusNode.addListener(() {
+      if (!_nameFocusNode.hasFocus) {
+        // Field lost focus
+        if (_nameController.text.isEmpty && _fetchedName != null) {
+          _nameController.text = _fetchedName!;
+        }
+      }
+    });
+
+    // Fetch initial data
+    if (widget.isDatabaseLocation) {
+      _fetchGeocodingResults();
+      // DB values
+      // _nameController.text = widget.location.name;
+      _fetchedName = widget.location.name;
+      _nameController.text = _fetchedName!;
+      _aliasController.text = widget.location.name;
+      _stoppageCodeController.text = widget.location.stoppageCode;
+      _districtController.text = widget.location.address;
+    } else {
+      _fetchGeocodingResults();
+    }
+  }
+
+  @override
+  void dispose() {
+    _nameFocusNode.dispose();
+    super.dispose();
+  }
+
+///working code 22-09-2025
   void _updateStoppageDescription() {
     final base = "${_nameController.text} | $_suffix";
     final towards = _towardsController.text.trim();
@@ -249,12 +294,6 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
     // Update the controller
     _descriptionController.text = description;
   }
-
-
-
-  // int _random4Digits() {
-  //   return (1000 + (9999 - 1000) * (DateTime.now().millisecondsSinceEpoch % 1000) / 1000).toInt();
-  // }
 
 
   int _random4Digits(String suffix) {
@@ -653,7 +692,7 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
   //     print("Error fetching geocoding results: $e");
   //   }
   // }
-
+///running best code 22-09-25
   Future<void> _fetchGeocodingResults() async {
     final lat = widget.location.latitude;
     final lng = widget.location.longitude;
@@ -776,12 +815,17 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
             _subLocality = upperSubLocality;                 // ✅ Used for saveLocation
             _district = districtNameFromGoogle;
 
+            if (_nameController.text.isEmpty) {
+              _fetchedName = sublocalityName.toUpperCase();
+              _nameController.text = _fetchedName!;
+              _aliasController.text = _fetchedName!;
+            }
             // Auto-fill fields
             final sublocalityPrefix = sublocalityName.length >= 3
                 ? sublocalityName.substring(0, 3).toUpperCase()
                 : sublocalityName.toUpperCase();
-            _nameController.text = sublocalityName.toUpperCase();
-            _aliasController.text = sublocalityName.toUpperCase();
+            // _nameController.text = sublocalityName.toUpperCase();
+            // _aliasController.text = sublocalityName.toUpperCase();
             _stoppageCodeController.text = "$sublocalityPrefix$stoppageId";
           });
         }
@@ -790,6 +834,9 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
       print("Error fetching geocoding results: $e");
     }
   }
+
+
+
 
   static const primaryColor = Color(0xFF0055FF); // blue for headers & accents
   static const secondaryColor = Color(0xFFFFA500); // orange for analysis & highlights
@@ -850,27 +897,13 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
 
 
 
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Color(0xFF00559D),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios, // iPhone-style back icon
-            color: Colors.white,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: const Text(
-          "Save Location",
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        // centerTitle: true, // optional: center the title like iOS
+      appBar: CommonAppBar(
+        title: "Save Location",
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(SizeConfig.adaptiveWidth(16)),
@@ -1266,7 +1299,7 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
                           _suffix = 'B'; // Set suffix as needed
                         } else {
                           _selectedParentStoppage = null;
-                          _nameController.text = widget.location.name ?? '';
+                          _nameController.text = (widget.location.name ?? '').split('|').first.trim();
                           _suffix = _originalSuffix;
                         }
 
@@ -1313,8 +1346,80 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
                   children: [
                     Expanded(
                       flex: 2,
+                      // child: TextField(
+                      //   controller: _nameController,
+                      //   decoration: InputDecoration(
+                      //     labelText: "Stoppage Name",
+                      //     border: OutlineInputBorder(
+                      //       borderRadius: BorderRadius.circular(8),
+                      //     ),
+                      //     contentPadding: EdgeInsets.symmetric(
+                      //       vertical: SizeConfig.adaptiveHeight(12),
+                      //       horizontal: SizeConfig.adaptiveWidth(12),
+                      //     ),
+                      //     errorText: _stoppageNameError, // Instant validation
+                      //   ),
+                      //   // inputFormatters: [
+                      //   //   FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z\s]')), // Only letters & spaces
+                      //   // ],
+                      //   inputFormatters: [
+                      //     LengthLimitingTextInputFormatter(150),
+                      //     // ✅ Allow only alphanumeric and spaces
+                      //     FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9\s]')),
+                      //
+                      //     // ✅ Custom validation logic
+                      //     TextInputFormatter.withFunction((oldValue, newValue) {
+                      //       final newText = newValue.text;
+                      //
+                      //       final words = newText.split(' ');
+                      //       for (var word in words) {
+                      //         if (word.length > 3) {
+                      //           // 1️⃣ Reject words without vowels (normal words usually contain vowels)
+                      //           if (!RegExp(r'[aeiouAEIOU]').hasMatch(word)) {
+                      //             return oldValue;
+                      //           }
+                      //
+                      //           // 2️⃣ Reject repeated sequences like CXCXCX or ABABAB
+                      //           final repeatedPattern = RegExp(r'^(.{2,4})\1+$');
+                      //           if (repeatedPattern.hasMatch(word)) {
+                      //             return oldValue;
+                      //           }
+                      //
+                      //           // 3️⃣ Reject too many consecutive same letters
+                      //           if (RegExp(r'(.)\1{4,}').hasMatch(word)) {
+                      //             return oldValue;
+                      //           }
+                      //         }
+                      //       }
+                      //
+                      //       return newValue;
+                      //     }),
+                      //   ],
+                      //
+                      //   onChanged: (value) {
+                      //     // Convert input to uppercase
+                      //     final upperText = value.toUpperCase();
+                      //
+                      //     if (_nameController.text != upperText) {
+                      //       _nameController.value = TextEditingValue(
+                      //         text: upperText,
+                      //         selection: TextSelection.collapsed(offset: upperText.length),
+                      //       );
+                      //     }
+                      //
+                      //     // Instant validation
+                      //     setState(() {
+                      //       _stoppageNameError = upperText.trim().isEmpty
+                      //           ? 'Stoppage name is required'
+                      //           : null;
+                      //
+                      //       _updateStoppageDescription();
+                      //     });
+                      //   },
+                      // ),
                       child: TextField(
                         controller: _nameController,
+                        focusNode: _nameFocusNode,
                         decoration: InputDecoration(
                           labelText: "Stoppage Name",
                           border: OutlineInputBorder(
@@ -1327,12 +1432,32 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
                           errorText: _stoppageNameError, // Instant validation
                         ),
                         inputFormatters: [
-                          FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z\s]')), // Only letters & spaces
+                          LengthLimitingTextInputFormatter(150),
+                          FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9\s]')),
+                          TextInputFormatter.withFunction((oldValue, newValue) {
+                            final newText = newValue.text;
+
+                            final words = newText.split(' ');
+                            for (var word in words) {
+                              if (word.length > 3) {
+                                if (!RegExp(r'[aeiouAEIOU]').hasMatch(word)) {
+                                  return oldValue;
+                                }
+                                if (RegExp(r'^(.{2,4})\1+$').hasMatch(word)) {
+                                  return oldValue;
+                                }
+                                if (RegExp(r'(.)\1{4,}').hasMatch(word)) {
+                                  return oldValue;
+                                }
+                              }
+                            }
+
+                            return newValue;
+                          }),
                         ],
                         onChanged: (value) {
-                          // Convert input to uppercase
+                          // Convert to uppercase
                           final upperText = value.toUpperCase();
-
                           if (_nameController.text != upperText) {
                             _nameController.value = TextEditingValue(
                               text: upperText,
@@ -1340,16 +1465,23 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
                             );
                           }
 
-                          // Instant validation
-                          setState(() {
-                            _stoppageNameError = upperText.trim().isEmpty
-                                ? 'Stoppage name is required'
-                                : null;
 
+                          setState(() {
+                            if (value.isEmpty) {
+                              _stoppageNameError = 'Stoppage name is required';
+                            } else {
+                              _stoppageNameError = null;
+                            }
                             _updateStoppageDescription();
                           });
                         },
+                        onTap: () {
+                          if (_nameController.text.isEmpty && _fetchedName != null) {
+                            _nameController.text = _fetchedName!;
+                          }
+                        },
                       ),
+
                     ),
                     SizedBox(width: SizeConfig.adaptiveWidth(12)),
                     Expanded(
@@ -1493,15 +1625,55 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
                     children: [
                       TextFormField(
                         controller: _towardsController,
+                        // inputFormatters: [
+                        //   FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9 ]')),
+                        //   TextInputFormatter.withFunction((oldValue, newValue) {
+                        //     return TextEditingValue(
+                        //       text: newValue.text.toUpperCase(),
+                        //       selection: newValue.selection,
+                        //     );
+                        //   }),
+                        // ],
+
                         inputFormatters: [
+
+                          LengthLimitingTextInputFormatter(150),
+                          // Allow letters, numbers, and spaces
                           FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9 ]')),
+
+                          // Convert to uppercase, filter gibberish, and limit to 25 words
                           TextInputFormatter.withFunction((oldValue, newValue) {
+                            String newText = newValue.text.toUpperCase();
+
+                            // Split into words
+                            final words = newText.split(' ').where((w) => w.isNotEmpty).toList();
+
+                            // Limit to 25 words
+                            if (words.length > 25) return oldValue;
+
+                            // Check gibberish for words longer than 3 characters
+                            for (var word in words) {
+                              if (word.length > 3) {
+                                // Reject words without vowels (A, E, I, O, U)
+                                if (!RegExp(r'[AEIOU]').hasMatch(word)) return oldValue;
+
+                                // Reject repeated sequences of 2-4 letters (CXCXCX, ABABAB)
+                                if (RegExp(r'^(.{2,4})\1+$').hasMatch(word)) return oldValue;
+
+                                // Reject excessive consecutive letters (AAAAA)
+                                if (RegExp(r'(.)\1{4,}').hasMatch(word)) return oldValue;
+                              }
+                            }
+
                             return TextEditingValue(
-                              text: newValue.text.toUpperCase(),
+                              text: newText,
                               selection: newValue.selection,
                             );
                           }),
                         ],
+
+
+
                         onChanged: (_) {
                           _updateStoppageDescription();
                           _infraFormKeys.currentState?.validate(); // Validate instantly
@@ -1584,6 +1756,7 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
                 //           ),
                 //         ),
                 //       ),
+              ///working code
 
                 _buildModernCard(
                   icon: Icons.settings,
@@ -1614,7 +1787,14 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
                             onChanged: (value) {
                               setState(() {
                                 _selectedInfraType = value!;
-                                _infraValueController.clear();
+                                // _infraValueController.clear();
+                                if (_selectedInfraType == 'Plate') {
+                                  // Automatically set the value to 1
+                                  _infraValueController.text = '1';
+                                } else {
+                                  // Clear for other types
+                                  _infraValueController.clear();
+                                }
                               });
                             },
                             validator: (value) {
@@ -1632,7 +1812,13 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
                             TextFormField(
                               controller: _infraValueController,
                               keyboardType: TextInputType.number,
+                              readOnly: _selectedInfraType == 'Plate',
                               autovalidateMode: AutovalidateMode.onUserInteraction, // 👈 auto-validate
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly, // ✅ Allow only 0-9
+                                LengthLimitingTextInputFormatter(1),             // Max 2 digits
+
+                              ],
                               decoration: InputDecoration(
                                 labelText: "Enter value for $_selectedInfraType",
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
@@ -1687,6 +1873,8 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
 
                   ],
                 ),
+
+
 
                 SizedBox(height: SizeConfig.adaptiveHeight(8)),
                 //
@@ -1753,8 +1941,8 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
 
 
             // --------------------------
-// Nearby Landmarks Search Card
-// --------------------------
+            // Nearby Landmarks Search Card
+            // --------------------------
             _buildModernCard(
               icon: Icons.place_outlined,
               iconColor: Colors.indigoAccent,
@@ -2493,7 +2681,31 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
                   return;
                 }
 
-                final double _computedRadius = _infraInput * 40.0;
+                // 3️⃣ Custom field validations
+                if (_nameController.text.trim().isEmpty && _selectedParentStoppage == null) {
+                  await showModernDialog(
+                    context,
+                    title: "Missing Stoppage Name",
+                    message: "Please enter the stoppage name",
+                    icon: Icons.error_outline,
+                    iconColor: Colors.red,
+                    duration: const Duration(seconds: 3),
+                  );
+                  return;
+                }
+
+                if (_districtCode.isEmpty) {
+                  await showModernDialog(
+                    context,
+                    title: "Missing District Code",
+                    message: "Please provide a valid district code",
+                    icon: Icons.error_outline,
+                    iconColor: Colors.red,
+                    duration: const Duration(seconds: 3),
+                  );
+                  return;
+                }
+                final double _computedRadius = _infraInput * 50.0;
 
                 // Infra input & radius calculation
                 // final int infraInput = int.tryParse(_infraValueController.text.trim()) ?? 0;
@@ -2521,20 +2733,41 @@ class _SaveLocationPageNewState extends State<SaveLocationPageNew> {
 
                 if (_selectedParentStoppage != null) {
                   finalSuffix = 'B';
-                  finalName = "${_selectedParentStoppage!.name} | $finalSuffix";
+                  finalName = "${(_selectedParentStoppage!.name).split('|').first.trim()} | $finalSuffix";
                 }else {
                   finalName = "${_nameController.text.trim()} | $finalSuffix";
                 }
 
                 // String FinalstoppageName = "$finalName|$finalSuffix";
 
+                if (finalName.trim().length <= 3) { // "| A" has length 3
+                  await showModernDialog(
+                    context,
+                    title: "Invalid Stoppage Name",
+                    message: "Please enter a valid stoppage name",
+                    icon: Icons.error_outline,
+                    iconColor: Colors.red,
+                    duration: const Duration(seconds: 3),
+                  );
+                  return;
+                }
+
                 final String? newCode = (_districtCode.isNotEmpty && _stoppageId.isNotEmpty)
                     ? "$_districtCode$_stoppageId"
                     : null;
 
                 if (_images.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text("Please add at least 1 image")),
+                  // ScaffoldMessenger.of(context).showSnackBar(
+                  //   const SnackBar(content: Text("Please add at least 1 image")),
+                  // );
+                  // return;
+                  await showModernDialog(
+                    context,
+                    title: "Missing Image",
+                    message: "Please add at least 1 image",
+                    icon: Icons.error_outline,
+                    iconColor: Colors.red,
+                    duration: const Duration(seconds: 3),
                   );
                   return;
                 }

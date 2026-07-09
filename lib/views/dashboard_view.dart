@@ -28,7 +28,7 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
   String depotName = 'Dashboard';
   String userName = 'Welcome, User!';
   final UpdateViewModel _updateViewModel = UpdateViewModel();
-
+  String appVersion = "";
   int _selectedIndex = 0;
 
   void _onItemTapped(int index) {
@@ -54,6 +54,7 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
     super.initState();
     //_validateToken();
     _loadUserData();
+    _loadVersion();
     WidgetsBinding.instance.addObserver(this);
     _checkForUpdate(); // Initial check
     // WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -63,7 +64,15 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
     // updateViewModel.checkForSuccessfulUpdate(context);
 
   }
+  Future<void> _loadVersion() async {
+    final info = await PackageInfo.fromPlatform();
 
+    if (mounted) {
+      setState(() {
+        appVersion = info.version;
+      });
+    }
+  }
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -76,7 +85,6 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
       _checkForUpdate(); // Check again when returning from Play Store
     }
   }
-
 
 
   Future<void> _loadUserData() async {
@@ -234,49 +242,61 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
       appBar: AppBar(
         backgroundColor: Color(0xFF00559D),
         title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                // CircleAvatar(
-                //   backgroundImage: AssetImage('assets/images/Sanchalan1.png'),
-                //   // radius: SizeConfig.adaptiveRadius(20),
-                //   radius: SizeConfig.adaptiveRadius(MediaQuery.of(context).size.width * 0.1),
-                //
-                // ),
-                CircleAvatar(
-                  radius: SizeConfig.adaptiveRadius(20),
-                  backgroundColor: Colors.grey.shade200,
-                  child: ClipOval(
-                    child: Image.asset(
-                      'assets/images/Sanchalan_Splash.png',
-                      fit: BoxFit.cover,
-                      width: SizeConfig.adaptiveRadius(100),
-                      height: SizeConfig.adaptiveRadius(100),
+            Expanded(
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: SizeConfig.adaptiveRadius(20),
+                    backgroundColor: Colors.grey.shade200,
+                    child: ClipOval(
+                      child: Image.asset(
+                        'assets/images/Sanchalan_Splash.png',
+                        fit: BoxFit.cover,
+                        width: SizeConfig.adaptiveRadius(100),
+                        height: SizeConfig.adaptiveRadius(100),
+                      ),
                     ),
                   ),
+                  SizedBox(width: SizeConfig.adaptiveWidth(10)),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        depotName,
+                        style: TextStyle(
+                          fontSize: SizeConfig.adaptiveFontSize(20),
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Text(
+                        userName,
+                        style: TextStyle(
+                          fontSize: SizeConfig.adaptiveFontSize(16),
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(
+                  "assets/icons/play.png",
+                  width: 22,
+                  height: 22,
                 ),
-                SizedBox(width: SizeConfig.adaptiveWidth(10)),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      depotName,
-                      style: TextStyle(
-                        fontSize: SizeConfig.adaptiveFontSize(20),
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                    Text(
-                      userName,
-                      style: TextStyle(
-                        fontSize: SizeConfig.adaptiveFontSize(16),
-                        fontWeight: FontWeight.normal,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
+                Text(
+                  "v$appVersion",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: SizeConfig.adaptiveFontSize(9),
+                  ),
                 ),
               ],
             ),
@@ -319,7 +339,7 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
       child: AnimatedContainer(
         duration: Duration(milliseconds: 300),
         curve: Curves.easeInOut,
-        padding: EdgeInsets.symmetric(vertical: SizeConfig.adaptiveHeight(10), horizontal: isSelected ? SizeConfig.adaptiveWidth(20) : SizeConfig.adaptiveWidth(10)),
+        padding: EdgeInsets.symmetric(vertical: SizeConfig.adaptiveHeight(10), horizontal: isSelected ? SizeConfig.adaptiveWidth(20) : SizeConfig.adaptiveWidth(6)),
         decoration: BoxDecoration(
           color: isSelected ? Colors.blueAccent.withOpacity(0.2) : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
@@ -333,15 +353,15 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
               child: Icon(
                 icon,
                 key: ValueKey<bool>(isSelected), // Ensures the icon updates
-                size: isSelected ? SizeConfig.adaptiveSize(30) : SizeConfig.adaptiveSize(24),
+                size: isSelected ? SizeConfig.adaptiveSize(26) : SizeConfig.adaptiveSize(22),
                 color: isSelected ? Colors.blueAccent : Colors.grey,
               ),
             ),
-            SizedBox(height: SizeConfig.adaptiveHeight(4)),
+            SizedBox(height: SizeConfig.adaptiveHeight(2)),
             AnimatedDefaultTextStyle(
               duration: Duration(milliseconds: 300),
               style: TextStyle(
-                fontSize: isSelected ? SizeConfig.adaptiveFontSize(16) : SizeConfig.adaptiveFontSize(14),
+                fontSize: isSelected ? SizeConfig.adaptiveFontSize(12) : SizeConfig.adaptiveFontSize(11),
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                 color: isSelected ? Colors.blueAccent : Colors.grey,
               ),
@@ -353,416 +373,7 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
     );
   }
 
-
 }
-
-
-
-
-///old running code 14-07-2025
-// class DashboardHomePage extends StatelessWidget {
-//   @override
-//   Widget build(BuildContext context) {
-//     final List<String> items = [
-//       'Master',
-//       'Duties Allotment',
-//       'Gate Activity',
-//       'Fueling',
-//       'Infraction',
-//       'Penalty',
-//       'Vehicle Availability',
-//       'Fleet Status'
-//       // 'Route Master',
-//     ];
-//
-//     final List<IconData> icons = [
-//       Icons.people,
-//       Icons.account_tree_sharp,
-//       Icons.business,
-//       Icons.local_gas_station,
-//       Icons.warning,
-//       Icons.pending_actions_rounded,
-//       Icons.bus_alert_rounded,
-//       Icons.ad_units_rounded,
-//       // Icons.map,
-//     ];
-//
-//     final List<Gradient> gradients = [
-//       LinearGradient(colors: [Colors.blueGrey.shade700, Colors.blueGrey.shade400]),
-//       LinearGradient(colors: [Colors.teal.shade700, Colors.teal.shade400]),
-//       LinearGradient(colors: [Colors.blueAccent.shade700, Colors.blueAccent.shade400]),
-//       LinearGradient(colors: [Colors.green.shade700, Colors.greenAccent.shade400]),
-//       LinearGradient(colors: [Colors.deepOrange.shade700, Colors.deepOrangeAccent.shade400]),
-//       LinearGradient(colors: [Colors.amber.shade700, Colors.amberAccent.shade400]),
-//       LinearGradient(colors: [Colors.purple.shade700, Colors.purpleAccent.shade400]),
-//       LinearGradient(colors: [Colors.yellow.shade700, Colors.yellowAccent.shade400]),
-//       // LinearGradient(colors: [Colors.lightBlue.shade700, Colors.lightBlueAccent.shade400]),
-//     ];
-//
-//     return Scaffold(
-//       // appBar: AppBar(
-//       //   title: Text(
-//       //     'Dashboard',
-//       //     style: TextStyle(
-//       //       fontSize: SizeConfig.adaptiveFontSize(22),
-//       //       fontWeight: FontWeight.bold,
-//       //       color: Colors.black, // Changed to black for better contrast
-//       //     ),
-//       //   ),
-//       //   centerTitle: true,
-//       //   elevation: 0, // Keeps it flat
-//       //   backgroundColor: Colors.transparent, // Removes the background color
-//       // ),
-//       body: Container(
-//         padding: EdgeInsets.symmetric(
-//           horizontal: SizeConfig.adaptiveWidth(16),
-//           vertical: SizeConfig.adaptiveHeight(16),
-//         ),
-//
-//         decoration: BoxDecoration(color: Colors.blueGrey.shade50),
-//         child: GridView.builder(
-//           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-//             crossAxisCount: 2,
-//             crossAxisSpacing: 16,
-//             mainAxisSpacing: 16,
-//             childAspectRatio: 1,
-//           ),
-//           itemCount: items.length,
-//           itemBuilder: (context, index) {
-//             return GestureDetector(
-//               onTap: () {
-//                 final routes = [
-//                   '/master',
-//                   '/duties-allotment',
-//                   '/gate-activity',
-//                   '/fueling-activity',
-//                   '/infraction-activity',
-//                   '/penalty',
-//                   '/spare',
-//                   '/fleetstatus',
-//                   // '/route-master',
-//                 ];
-//                 Navigator.pushNamed(context, routes[index]);
-//
-//                 // final selectedRoute = routes[index];
-//                 //
-//                 // if (selectedRoute == '/penalty') {
-//                 //   showDialog(
-//                 //     context: context,
-//                 //     builder: (context) => AlertDialog(
-//                 //       title: Text("Notice"),
-//                 //       content: Text("This feature is currently under development."),
-//                 //       actions: [
-//                 //         TextButton(
-//                 //           onPressed: () => Navigator.pop(context),
-//                 //           child: Text("OK"),
-//                 //         ),
-//                 //       ],
-//                 //     ),
-//                 //   );
-//                 // } else {
-//                 //   Navigator.pushNamed(context, selectedRoute);
-//                 // }
-//               },
-//               child: Container(
-//                 decoration: BoxDecoration(
-//                   gradient: gradients[index],
-//                   borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(16)),
-//                   boxShadow: [
-//                     BoxShadow(
-//                       color: Colors.black.withOpacity(0.2),
-//                       blurRadius: SizeConfig.adaptiveRadius(10),
-//                       offset: Offset(0, 5),
-//                     )
-//                   ],
-//                 ),
-//                 child: Padding(
-//                   padding: EdgeInsets.all(SizeConfig.adaptiveHeight(8)),
-//                   child: Column(
-//                     mainAxisAlignment: MainAxisAlignment.center,
-//                     mainAxisSize: MainAxisSize.min, // Add this
-//                     children: [
-//                       Flexible( // <-- wrap icon with Flexible
-//                         child: Icon(
-//                           icons[index],
-//                           color: Colors.white,
-//                           size: SizeConfig.adaptiveSize(50),
-//                         ),
-//                       ),
-//                       SizedBox(height: SizeConfig.adaptiveHeight(8)),
-//                       Flexible( // <-- wrap text too
-//                         child: Text(
-//                           items[index],
-//                           textAlign: TextAlign.center,
-//                           style: TextStyle(
-//                             fontSize: SizeConfig.adaptiveFontSize(16),
-//                             fontWeight: FontWeight.bold,
-//                             color: Colors.white,
-//                           ),
-//                         ),
-//                       ),
-//                     ],
-//                   ),
-//                 ),
-//               ),
-//             );
-//           },
-//         ),
-//       ),
-//     );
-//   }
-// }
-///this code is live 31-07-2025
-// class DashboardHomePage extends StatelessWidget {
-//   @override
-//   Widget build(BuildContext context) {
-//     final List<String> items = [
-//       'Master',
-//       'Duties Allotment',
-//       'Gate Activity',
-//       'Fueling',
-//       'Infraction',
-//       'Penalty',
-//       'Vehicle Availability',
-//       'Fleet Status',
-//       //'Reports',
-//     ];
-//
-//     final List<IconData> icons = [
-//       Icons.people,
-//       Icons.account_tree_sharp,
-//       Icons.business,
-//       Icons.local_gas_station,
-//       Icons.warning,
-//       Icons.pending_actions_rounded,
-//       Icons.bus_alert_rounded,
-//       Icons.ad_units_rounded,
-//      // Icons.bar_chart,
-//     ];
-//
-//     final List<Gradient> gradients = [
-//       LinearGradient(colors: [Colors.blueGrey.shade700, Colors.blueGrey.shade400]),
-//       LinearGradient(colors: [Colors.teal.shade700, Colors.teal.shade400]),
-//       LinearGradient(colors: [Colors.blueAccent.shade700, Colors.blueAccent.shade400]),
-//       LinearGradient(colors: [Colors.green.shade700, Colors.greenAccent.shade400]),
-//       LinearGradient(colors: [Colors.deepOrange.shade700, Colors.deepOrangeAccent.shade400]),
-//       LinearGradient(colors: [Colors.amber.shade700, Colors.amberAccent.shade400]),
-//       LinearGradient(colors: [Colors.purple.shade700, Colors.purpleAccent.shade400]),
-//       LinearGradient(colors: [Colors.yellow.shade700, Colors.yellowAccent.shade400]),
-//       //LinearGradient(colors: [Colors.indigo.shade700, Colors.indigoAccent.shade400]),
-//     ];
-//
-//     final List<String> routes = [
-//       '/master',
-//       '/duties-allotment',
-//       '/gate-activity',
-//       '/fueling-activity',
-//       '/infraction-activity',
-//       '/penalty',
-//       '/spare',
-//       '/fleetstatus',
-//       //'/reports',
-//     ];
-//
-//     return Scaffold(
-//       backgroundColor: Colors.blueGrey.shade50,
-//       body: Padding(
-//         padding: EdgeInsets.symmetric(
-//           horizontal: SizeConfig.adaptiveWidth(12),
-//           vertical: SizeConfig.adaptiveHeight(12),
-//         ),
-//         child: GridView.builder(
-//           itemCount: items.length,
-//           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-//             crossAxisCount: 3,
-//             crossAxisSpacing: 14,
-//             mainAxisSpacing: 14,
-//             childAspectRatio: 0.95,
-//           ),
-//           itemBuilder: (context, index) {
-//             return InkWell(
-//               borderRadius: BorderRadius.circular(16),
-//               onTap: () {
-//                 Navigator.pushNamed(context, routes[index]);
-//               },
-//               child: Container(
-//                 decoration: BoxDecoration(
-//                   gradient: gradients[index],
-//                   borderRadius: BorderRadius.circular(16),
-//                   boxShadow: [
-//                     BoxShadow(
-//                       color: Colors.black.withOpacity(0.15),
-//                       blurRadius: 6,
-//                       offset: Offset(0, 3),
-//                     )
-//                   ],
-//                 ),
-//                 padding: EdgeInsets.all(SizeConfig.adaptiveHeight(12)),
-//                 child: Column(
-//                   mainAxisAlignment: MainAxisAlignment.center,
-//                   children: [
-//                     Icon(
-//                       icons[index],
-//                       color: Colors.white,
-//                       size: SizeConfig.adaptiveSize(34),
-//                     ),
-//                     SizedBox(height: SizeConfig.adaptiveHeight(10)),
-//                     Text(
-//                       items[index],
-//                       textAlign: TextAlign.center,
-//                       style: TextStyle(
-//                         fontSize: SizeConfig.adaptiveFontSize(13),
-//                         fontWeight: FontWeight.w600,
-//                         color: Colors.white,
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//             );
-//           },
-//         ),
-//       ),
-//     );
-//   }
-// }
-
-///circular cards dashboard 2025-07-25
-// class DashboardHomePage extends StatefulWidget {
-//   @override
-//   _DashboardHomePageState createState() => _DashboardHomePageState();
-// }
-//
-// class _DashboardHomePageState extends State<DashboardHomePage> {
-//   int tappedIndex = -1;
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     SizeConfig.init(context);
-//
-//     final List<String> items = [
-//       'Master',
-//       'Duties Allotment',
-//       'Gate Activity',
-//       'Fueling',
-//       'Infraction',
-//       'Penalty',
-//       'Vehicle Availability',
-//       'Fleet Status',
-//     ];
-//
-//     final List<IconData> icons = [
-//       Icons.people,
-//       Icons.account_tree_sharp,
-//       Icons.business,
-//       Icons.local_gas_station,
-//       Icons.warning,
-//       Icons.pending_actions_rounded,
-//       Icons.bus_alert_rounded,
-//       Icons.ad_units_rounded,
-//     ];
-//
-//     final List<Gradient> gradients = [
-//       LinearGradient(colors: [Colors.blueGrey.shade700, Colors.blueGrey.shade400]),
-//       LinearGradient(colors: [Colors.teal.shade700, Colors.teal.shade400]),
-//       LinearGradient(colors: [Colors.blueAccent.shade700, Colors.blueAccent.shade400]),
-//       LinearGradient(colors: [Colors.green.shade700, Colors.greenAccent.shade400]),
-//       LinearGradient(colors: [Colors.deepOrange.shade700, Colors.deepOrangeAccent.shade400]),
-//       LinearGradient(colors: [Colors.amber.shade700, Colors.amberAccent.shade400]),
-//       LinearGradient(colors: [Colors.purple.shade700, Colors.purpleAccent.shade400]),
-//       LinearGradient(colors: [Colors.yellow.shade700, Colors.yellowAccent.shade400]),
-//     ];
-//
-//     final List<String> routes = [
-//       '/master',
-//       '/duties-allotment',
-//       '/gate-activity',
-//       '/fueling-activity',
-//       '/infraction-activity',
-//       '/penalty',
-//       '/spare',
-//       '/fleetstatus',
-//     ];
-//
-//     return Scaffold(
-//       backgroundColor: Colors.blueGrey.shade50,
-//       body: Padding(
-//         padding: EdgeInsets.symmetric(
-//           horizontal: SizeConfig.adaptiveWidth(12),
-//           vertical: SizeConfig.adaptiveHeight(12),
-//         ),
-//         child: GridView.builder(
-//           itemCount: items.length,
-//           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-//             crossAxisCount: 3,
-//             crossAxisSpacing: 14,
-//             mainAxisSpacing: 14,
-//             childAspectRatio: 1.0,
-//           ),
-//           itemBuilder: (context, index) {
-//             return GestureDetector(
-//               onTapDown: (_) {
-//                 setState(() => tappedIndex = index);
-//               },
-//               onTapUp: (_) {
-//                 setState(() => tappedIndex = -1);
-//                 Future.delayed(Duration(milliseconds: 120), () {
-//                   Navigator.pushNamed(context, routes[index]);
-//                 });
-//               },
-//               onTapCancel: () {
-//                 setState(() => tappedIndex = -1);
-//               },
-//               child: AnimatedScale(
-//                 scale: tappedIndex == index ? 0.93 : 1.0,
-//                 duration: Duration(milliseconds: 120),
-//                 child: Container(
-//                   decoration: BoxDecoration(
-//                     shape: BoxShape.circle,
-//                     gradient: gradients[index],
-//                     boxShadow: [
-//                       BoxShadow(
-//                         color: Colors.black.withOpacity(0.15),
-//                         blurRadius: 8,
-//                         offset: Offset(0, 3),
-//                       ),
-//                     ],
-//                   ),
-//                   padding: EdgeInsets.all(SizeConfig.adaptiveHeight(12)),
-//                   child: Column(
-//                     mainAxisAlignment: MainAxisAlignment.center,
-//                     children: [
-//                       Icon(
-//                         icons[index],
-//                         color: Colors.white,
-//                         size: SizeConfig.adaptiveSize(32),
-//                       ),
-//                       SizedBox(height: SizeConfig.adaptiveHeight(10)),
-//                       Text(
-//                         items[index],
-//                         textAlign: TextAlign.center,
-//                         style: TextStyle(
-//                           fontSize: SizeConfig.adaptiveFontSize(12),
-//                           fontWeight: FontWeight.w600,
-//                           color: Colors.white,
-//                         ),
-//                       ),
-//                     ],
-//                   ),
-//                 ),
-//               ),
-//             );
-//           },
-//         ),
-//       ),
-//     );
-//   }
-// }
-
-
-
-
-///user permission wise dashboard page
 
 class DashboardHomePage extends StatefulWidget {
   @override
@@ -772,13 +383,14 @@ class DashboardHomePage extends StatefulWidget {
 class _DashboardHomePageState extends State<DashboardHomePage> with WidgetsBindingObserver {
   final List<String> items = [
     'Master', 'Duties Allotment', 'Gate Activity', 'Fueling', 'Infraction', 'Penalty', 'Vehicle Availability',
-    'Fleet Status','Reports','Bus Stop Classification','Stoppage Planner'
+    'Fleet Status','Reports','Bus Stop Classification','Stoppage Planner','Stoppage List','Fueling Summary'
   ];
 
   final List<IconData> icons = [
     Icons.people, Icons.account_tree_sharp, Icons.business,
     Icons.local_gas_station, Icons.warning, Icons.pending_actions_rounded, Icons.bus_alert_rounded,
-    Icons.ad_units_rounded,Icons.bar_chart, Icons.location_pin, Icons.my_location_rounded
+    Icons.ad_units_rounded,Icons.bar_chart, Icons.location_pin, Icons.my_location_rounded,Icons.directions_bus_rounded,
+    Icons.gas_meter_rounded
   ];
 
   final List<Gradient> gradients = [
@@ -793,13 +405,15 @@ class _DashboardHomePageState extends State<DashboardHomePage> with WidgetsBindi
     LinearGradient(colors: [Colors.indigo.shade700, Colors.indigoAccent.shade400]),
     LinearGradient(colors: [Colors.cyan.shade700, Colors.cyanAccent.shade400]),
     LinearGradient(colors: [Colors.brown.shade700, Colors.brown.shade400]),
+    LinearGradient(colors: [Colors.lime.shade700, Colors.limeAccent.shade400]),
+    LinearGradient(colors: [Colors.lightGreen, Colors.lightGreenAccent.shade400]),
 
   ];
 
   final List<String> routes = [
     '/master', '/duties-allotment', '/gate-activity',
     '/fueling-activity', '/infraction-activity', '/penalty', '/spare',
-    '/fleetstatus','/reports','/webstoppage','/stoppage'
+    '/fleetstatus','/reports','/webstoppage','/stoppage','/stop_list','/fuel_summary'
   ];
 
   @override
@@ -807,6 +421,7 @@ class _DashboardHomePageState extends State<DashboardHomePage> with WidgetsBindi
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     // Load permissions from local storage, then fetch from backend
+
     Future.microtask(() async {
       final permissionService = context.read<PermissionService>();
       await permissionService.loadFromPrefs();
@@ -887,9 +502,10 @@ class _DashboardHomePageState extends State<DashboardHomePage> with WidgetsBindi
                       ),
                     ],
                   ),
-                  padding: EdgeInsets.all(SizeConfig.adaptiveHeight(12)),
+                  padding: EdgeInsets.all(SizeConfig.adaptiveHeight(10)),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         icons[i],

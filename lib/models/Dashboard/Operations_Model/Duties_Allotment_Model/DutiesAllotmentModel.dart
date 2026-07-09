@@ -1,38 +1,4 @@
-// class DutyModel {
-//   final String dutyId;
-//   final String dutyName;
-//   final String status;
-//   final double km;
-//   final String shift;
-//
-//   DutyModel({
-//     required this.dutyId,
-//     required this.dutyName,
-//     required this.status,
-//     required this.km,
-//     required this.shift,
-//   });
-//
-//   factory DutyModel.fromJson(Map<String, dynamic> json) {
-//     return DutyModel(
-//       dutyId: json['duty_id']?.toString() ?? "",
-//       dutyName: json['duty_name']?.toString() ?? "",
-//       status: json['status']?.toString() ?? "",
-//       km: (json['km'] != null) ? double.tryParse(json['km'].toString()) ?? 0.0 : 0.0,
-//       shift: json['shift']?.toString() ?? "",
-//     );
-//   }
-//
-//   Map<String, dynamic> toJson() {
-//     return {
-//       'duty_id': dutyId,
-//       'duty_name': dutyName,
-//       'status': status,
-//       'km': km,
-//       'shift': shift,
-//     };
-//   }
-// }
+
 
 class DutyModel {
   final String dutyId;

@@ -4,7 +4,7 @@ buildscript {
         mavenCentral() // ✅ Add this
     }
     dependencies {
-        classpath 'com.google.gms:google-services:4.4.3'  // ✅ Ensure this is present
+        classpath 'com.google.gms:google-services:4.4.4'  // ✅ Ensure this is present
     }
 }
 

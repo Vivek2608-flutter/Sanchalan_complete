@@ -265,7 +265,7 @@ class InAppUpdateViewModel extends ChangeNotifier {
     }
   }
 
-  /// 🔥 Immediate update only
+  /// 🔥 Immediate update only..
   Future<void> startImmediateUpdate() async {
     if (_appUpdateInfo == null) {
       _setUpdateInfo(UpdateStatus.failed, "No update info available");
@@ -282,7 +282,7 @@ class InAppUpdateViewModel extends ChangeNotifier {
     }
   }
 
-  /// Internet check
+  /// Internet check..
   Future<bool> _hasInternetConnection() async {
     final connectivity = await Connectivity().checkConnectivity();
     return connectivity != ConnectivityResult.none;

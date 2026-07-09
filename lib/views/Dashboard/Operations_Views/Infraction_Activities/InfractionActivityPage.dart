@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:qtloads_sanchalan/Utils/CommonAppBar.dart';
 
 import '../../../../Utils/size_config.dart';
 import '../../../../services/network_service.dart';
@@ -27,9 +28,6 @@ class _InfractionActivityPageState extends State<InfractionActivityPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<InfractionActivityViewModel>(context, listen: false).fetchInfractionData(date: _dateController.text);
     });
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   Provider.of<NetworkService>(context, listen: false).initialize(context);
-    // });
   }
 
   @override
@@ -37,13 +35,8 @@ class _InfractionActivityPageState extends State<InfractionActivityPage> {
     SizeConfig.init(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Infraction Activity", style: TextStyle(color: Colors.white, fontSize: SizeConfig.adaptiveFontSize(20.0))),
-        backgroundColor: Color(0xFF00559D), // Set AppBar color to blue
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white), // White back icon
-          onPressed: () => Navigator.pop(context),
-        ),
+      appBar: CommonAppBar(
+        title: "Infraction Activity",
       ),
       body: Consumer<InfractionActivityViewModel>(
         builder: (context, viewModel, child) {
@@ -53,7 +46,6 @@ class _InfractionActivityPageState extends State<InfractionActivityPage> {
 
           return Column(
             children: [
-
               Row(
                 children: [
                   Expanded(
@@ -134,8 +126,8 @@ class _InfractionActivityPageState extends State<InfractionActivityPage> {
                     itemBuilder: (context, index) {
                       final vehicle = filteredVehicles[index];
                       return GestureDetector(
-                        onTap: () {
-                          Navigator.push(
+                        onTap: () async {
+                          final result = await Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (context) => InfractionActivityDetails(
@@ -144,10 +136,29 @@ class _InfractionActivityPageState extends State<InfractionActivityPage> {
                             ),
                           );
 
-                          // Provider.of<InfractionActivityViewModel>(context, listen: false)
-                          //     .fetchInfractionData(date: _dateController.text);
+                          // ✅ FIX: InfractionActivityDetails ab
+                          // {'success': true, 'date': '...'} return karta hai
 
+                          if (result is Map && result['success'] == true) {
+                            final String? submittedDate =
+                            result['date'] as String?;
+
+                            if (submittedDate != null &&
+                                submittedDate.isNotEmpty) {
+                              setState(() {
+                                _dateController.text = submittedDate;
+                              });
+                            }
+
+                            await Provider.of<InfractionActivityViewModel>(
+                              context,
+                              listen: false,
+                            ).fetchInfractionData(
+                              date: _dateController.text,
+                            );
+                          }
                         },
+
                         child: Card(
                           margin: EdgeInsets.symmetric(
                             horizontal: SizeConfig.adaptiveWidth(12.0),

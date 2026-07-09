@@ -11,7 +11,7 @@ import '../../../views/Dashboard/Master-Dashboard/ConductorMaster/ConductorsPage
 import 'ConductorViewModel.dart';
 
 class ConductorAddViewModel extends ChangeNotifier {
-  int? conductorId;
+  // int? conductorId;
   TextEditingController conductorNameController = TextEditingController();
   TextEditingController fatherNameController = TextEditingController();
   TextEditingController conductorMobileController = TextEditingController();
@@ -28,20 +28,19 @@ class ConductorAddViewModel extends ChangeNotifier {
   XFile? adharCardPhotoBack;
   XFile? licensePhoto;
 
-  void setConductorId(int id) {
-    conductorId = id;
-    notifyListeners();
+  // void setConductorId(int id) {
+  //   conductorId = id;
+  //   notifyListeners();
+  // }
+  // ConductorAddViewModel({this.conductorId});
+
+  final ValueNotifier<String?> selectedOptionNotifier =
+  ValueNotifier<String?>('Temporary'); // ✅ default
+
+  ConductorAddViewModel() {
+    selectedOptionNotifier.value ??= 'Temporary';
   }
-  ConductorAddViewModel({this.conductorId});
 
-  final ValueNotifier<String?> selectedOptionNotifier = ValueNotifier<String?>(null); // ValueNotifier for employment type
-
-  // Existing constructor
-  //ConductorAddViewModel({this.conductorId});
-
-  // Other methods remain the same
-
-  // Update the selected employment type
   void setSelectedOption(String? value) {
     selectedOptionNotifier.value = value;
     notifyListeners();
@@ -201,6 +200,18 @@ class ConductorAddViewModel extends ChangeNotifier {
 
   void _assignImageToField(String fieldName, File imageFile) {
     final imagePath = imageFile.path;
+    final sizeBytes = imageFile.lengthSync();
+    final sizeKB = (sizeBytes / 1024).toStringAsFixed(2);
+    final sizeMB = (sizeBytes / (1024 * 1024)).toStringAsFixed(2);
+
+    debugPrint("📦 Selected $fieldName");
+    debugPrint("📄 Path: $imagePath");
+    debugPrint("📏 Size: $sizeKB KB ($sizeMB MB)");
+
+    // Optional hard limit (recommended)
+    if (sizeBytes > 5 * 1024 * 1024) {
+      debugPrint("❌ File too large (>5MB): $fieldName");
+    }
     switch (fieldName) {
       case 'photoFile':
       //photoFile = XFile(imageFile.path);
@@ -386,6 +397,110 @@ class ConductorAddViewModel extends ChangeNotifier {
   // }
 
   bool isSaving = false;
+  // Future<void> saveConductorData(BuildContext context) async {
+  //   if (isSaving) return; // Prevent duplicate clicks
+  //   isSaving = true;
+  //
+  //   final token = await ApiService().getToken();
+  //   if (token == null || token.isEmpty) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(content: Text("❌ No token available. Please log in again.")),
+  //     );
+  //     isSaving = false;
+  //     return;
+  //   }
+  //
+  //   // print('Conductor ID being assigned: $conductorId');
+  //
+  //   Map<String, dynamic> requestBody = {
+  //     'type': 'conductor',
+  //     // 'id': conductorId.toString(),
+  //     'name': conductorNameController.text.trim(),
+  //     'father_name': fatherNameController.text.trim(),
+  //     'mobile_no': conductorMobileController.text.trim(),
+  //     'dob': dobController.text.trim(),
+  //     'conductor_licence_no': conductorLicenseNoController.text.trim(),
+  //     'valid_till': validTillController.text.trim(),
+  //     'joining_dt': employmentDateController.text.trim(),
+  //     'token_no': conductorTokenNumberController.text.trim(),
+  //     'conductor_type': selectedOptionNotifier.value,
+  //     'adhar_card': adharCardController.text.trim(),
+  //   };
+  //
+  //   List<MapEntry<String, File>> files = [];
+  //
+  //   if (photoFile != null) files.add(MapEntry('photo_file', File(photoFile!.path)));
+  //   if (adharCardPhoto != null) files.add(MapEntry('aadhaar_file_front', File(adharCardPhoto!.path)));
+  //   if (adharCardPhotoBack != null) files.add(MapEntry('aadhaar_file_back', File(adharCardPhotoBack!.path)));
+  //   if (licensePhoto != null) files.add(MapEntry('conductor_license', File(licensePhoto!.path)));
+  //
+  //   List<String> allowedExtensions = ['png', 'jpg', 'jpeg', 'pdf'];
+  //   bool allFilesUploaded = true;
+  //
+  //   // Show loading indicator
+  //   showDialog(
+  //     context: context,
+  //     barrierDismissible: false,
+  //     builder: (context) => Center(child: CircularProgressIndicator()),
+  //   );
+  //
+  //   try {
+  //     for (var file in files) {
+  //       String fileExtension = file.value.path.split('.').last.toLowerCase();
+  //       if (!allowedExtensions.contains(fileExtension)) {
+  //         debugPrint("⚠️ Skipping unsupported file type: ${file.value.path}");
+  //         continue;
+  //       }
+  //
+  //       debugPrint("📂 Uploading File: ${file.key} - ${file.value.path}");
+  //
+  //       await ApiService().sendMultipartDataWithFiles(
+  //         endpoint: 'updatedetails.php',
+  //         token: token,
+  //         requestBody: requestBody,
+  //         files: files,
+  //         onSuccess: (response) {
+  //           debugPrint("✅ File Uploaded Successfully: ${file.key}");
+  //         },
+  //         onError: (error) {
+  //           debugPrint("❌ Failed to Upload: ${file.key} - $error");
+  //           allFilesUploaded = false;
+  //         },
+  //       );
+  //
+  //       await Future.delayed(Duration(seconds: 1)); // Prevent API overload
+  //     }
+  //
+  //     // Close loading dialog
+  //     Navigator.pop(context);
+  //
+  //     if (allFilesUploaded) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(content: Text("🎉 Conductor added successfully!")),
+  //       );
+  //
+  //       Navigator.pushReplacement(
+  //         context,
+  //         MaterialPageRoute(builder: (context) => ConductorsPage()),
+  //       );
+  //
+  //       final viewModel = Provider.of<ConductorViewModel>(context, listen: false);
+  //       await viewModel.performRefresh();
+  //     } else {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(content: Text("⚠️ Some files failed to upload. Please try again.")),
+  //       );
+  //     }
+  //   } catch (e) {
+  //     Navigator.pop(context);
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(content: Text("❌ Failed to save conductor data: $e")),
+  //     );
+  //   } finally {
+  //     isSaving = false;
+  //   }
+  // }
+
   Future<void> saveConductorData(BuildContext context) async {
     if (isSaving) return; // Prevent duplicate clicks
     isSaving = true;
@@ -399,11 +514,18 @@ class ConductorAddViewModel extends ChangeNotifier {
       return;
     }
 
-    print('Conductor ID being assigned: $conductorId');
+    if (selectedOptionNotifier.value == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("⚠️ Please select conductor type")),
+      );
+      isSaving = false;
+      return;
+    }
+
 
     Map<String, dynamic> requestBody = {
       'type': 'conductor',
-      'id': conductorId.toString(),
+      // 'id': conductorId.toString(), // uncomment when editing
       'name': conductorNameController.text.trim(),
       'father_name': fatherNameController.text.trim(),
       'mobile_no': conductorMobileController.text.trim(),
@@ -424,64 +546,124 @@ class ConductorAddViewModel extends ChangeNotifier {
     if (licensePhoto != null) files.add(MapEntry('conductor_license', File(licensePhoto!.path)));
 
     List<String> allowedExtensions = ['png', 'jpg', 'jpeg', 'pdf'];
-    bool allFilesUploaded = true;
 
+    /// ✅ SAME AS DRIVER
+    List<MapEntry<String, File>> validFiles = [];
+    for (var file in files) {
+      final ext = file.value.path.split('.').last.toLowerCase();
+      if (allowedExtensions.contains(ext)) {
+        validFiles.add(file);
+      } else {
+        debugPrint("⚠️ Skipping unsupported file: ${file.value.path}");
+      }
+    }
+
+    /// ✅ FILE SIZE DEBUG + HARD LIMIT (VERY IMPORTANT)
+    int totalBytes = 0;
+    const int maxFileSize = 5 * 1024 * 1024; // 5MB per file
+    const int maxTotalSize = 8 * 1024 * 1024; // 8MB total (PHP-safe)
+
+    for (var f in validFiles) {
+      final file = f.value;
+      final sizeBytes = file.lengthSync();
+      totalBytes += sizeBytes;
+
+      final sizeKB = (sizeBytes / 1024).toStringAsFixed(2);
+      final sizeMB = (sizeBytes / (1024 * 1024)).toStringAsFixed(2);
+
+      debugPrint("🚀 Uploading ${f.key}");
+      debugPrint("📄 Path: ${file.path}");
+      debugPrint("📏 Size: $sizeKB KB ($sizeMB MB)");
+
+      if (sizeBytes > maxFileSize) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("❌ ${f.key} exceeds 5MB limit")),
+        );
+        isSaving = false;
+        return;
+      }
+    }
+
+    debugPrint(
+      "📦 TOTAL UPLOAD SIZE: ${(totalBytes / (1024 * 1024)).toStringAsFixed(2)} MB",
+    );
+
+    if (totalBytes > maxTotalSize) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("❌ Total upload size exceeds server limit")),
+      );
+      isSaving = false;
+      return;
+    }
     // Show loading indicator
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => Center(child: CircularProgressIndicator()),
+      builder: (context) => const Center(child: CircularProgressIndicator()),
     );
 
     try {
-      for (var file in files) {
-        String fileExtension = file.value.path.split('.').last.toLowerCase();
-        if (!allowedExtensions.contains(fileExtension)) {
-          debugPrint("⚠️ Skipping unsupported file type: ${file.value.path}");
-          continue;
-        }
+      // Validate file types once
+      // for (var file in files) {
+      //   final ext = file.value.path.split('.').last.toLowerCase();
+      //   if (!allowedExtensions.contains(ext)) {
+      //     debugPrint("⚠️ Skipping unsupported file type: ${file.value.path}");
+      //     files.remove(file);
+      //   }
+      // }
 
-        debugPrint("📂 Uploading File: ${file.key} - ${file.value.path}");
+      debugPrint("📂 Uploading Files: ${validFiles.map((e) => e.key).toList()}");
+      debugPrint("🧾 Request Body: $requestBody");
 
-        await ApiService().sendMultipartDataWithFiles(
-          endpoint: 'updatedetails.php',
-          token: token,
-          requestBody: requestBody,
-          files: files,
-          onSuccess: (response) {
-            debugPrint("✅ File Uploaded Successfully: ${file.key}");
-          },
-          onError: (error) {
-            debugPrint("❌ Failed to Upload: ${file.key} - $error");
-            allFilesUploaded = false;
-          },
-        );
+      // debugPrint("📂 Uploading all files together in one request...");
+      // debugPrint("🧾 Request Body: $requestBody");
+      // debugPrint("📦 Files: ${files.map((f) => f.key).toList()}");
 
-        await Future.delayed(Duration(seconds: 1)); // Prevent API overload
-      }
+      await ApiService().sendMultipartDataWithFiles(
+        endpoint: 'updatedetails.php',
+        token: token,
+        requestBody: requestBody,
+        files: validFiles,
+        // all files sent once
+        onSuccess: (response) {
+          debugPrint("✅ Conductor added successfully: $response");
+          Navigator.pop(context); // close loading dialog
 
-      // Close loading dialog
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("🎉 Conductor added successfully!")),
+          );
+
+          // Navigate back to list page
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => ConductorsPage()),
+          );
+
+          // Refresh the data
+          final viewModel = Provider.of<ConductorViewModel>(
+              context, listen: false);
+          viewModel.performRefresh();
+        },
+        onError: (error) {
+          debugPrint("❌ Upload failed: $error");
+          // debugPrint("❌ Upload failed: ${validFiles.map((e) => e.key).toList()}");
+          Navigator.pop(context);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(
+                "❌ Failed to upload conductor: ${error ?? 'Unknown error'}")),
+          );
+        },
+      );
+      // } catch (e) {
+      //   Navigator.pop(context);
+      //   debugPrint("❌ Exception: $e");
+      //   ScaffoldMessenger.of(context).showSnackBar(
+      //     SnackBar(content: Text("❌ Failed to save conductor data: $e")),
+      //   );
+    }catch (e, stackTrace) {
       Navigator.pop(context);
-
-      if (allFilesUploaded) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("🎉 Conductor added successfully!")),
-        );
-
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => ConductorsPage()),
-        );
-
-        final viewModel = Provider.of<ConductorViewModel>(context, listen: false);
-        await viewModel.performRefresh();
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("⚠️ Some files failed to upload. Please try again.")),
-        );
-      }
-    } catch (e) {
-      Navigator.pop(context);
+      debugPrint("❌ Exception during upload: $e");
+      debugPrint("$stackTrace");
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("❌ Failed to save conductor data: $e")),
       );
@@ -489,5 +671,6 @@ class ConductorAddViewModel extends ChangeNotifier {
       isSaving = false;
     }
   }
+
 
 }

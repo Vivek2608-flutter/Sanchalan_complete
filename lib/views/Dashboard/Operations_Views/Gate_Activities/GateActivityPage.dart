@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:qtloads_sanchalan/Utils/CommonAppBar.dart';
 import 'package:qtloads_sanchalan/Utils/size_config.dart';
 
 import '../../../../services/network_service.dart';
@@ -18,6 +19,8 @@ class _GateActivityPageState extends State<GateActivityPage> {
     text: DateTime.now().toIso8601String().split('T')[0],
   );
   String _searchQuery = '';
+
+
 
   @override
   void initState() {
@@ -46,14 +49,17 @@ class _GateActivityPageState extends State<GateActivityPage> {
   Widget build(BuildContext context) {
     SizeConfig.init(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Gate Activity", style: TextStyle(color: Colors.white, fontSize: SizeConfig.adaptiveFontSize(20.0))),
-        backgroundColor: Color(0xFF00559D), // Set AppBar color to blue
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white), // White back icon
-          onPressed: () => Navigator.pop(context),
-        ),
+      appBar: CommonAppBar(
+        title: "Gate Activity",
       ),
+      // appBar: AppBar(
+      //   title: Text("Gate Activity", style: TextStyle(color: Colors.white, fontSize: SizeConfig.adaptiveFontSize(20.0))),
+      //   backgroundColor: Color(0xFF00559D), // Set AppBar color to blue
+      //   leading: IconButton(
+      //     icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white), // White back icon
+      //     onPressed: () => Navigator.pop(context),
+      //   ),
+      // ),
       body: Consumer<GateActivityViewModel>(
         builder: (context, viewModel, child) {
           final vehicles = viewModel.vehicleData?.vehicles ?? [];
@@ -63,72 +69,6 @@ class _GateActivityPageState extends State<GateActivityPage> {
                 .contains(_searchQuery.toLowerCase());
           }).toList();
 
-          // return Column(
-          //   children: [
-          //     // Search Bar inside a Card
-          //     Card(
-          //       margin: EdgeInsets.all(SizeConfig.margin(12.0)),
-          //       child: Padding(
-          //         padding: EdgeInsets.symmetric(horizontal: SizeConfig.adaptiveWidth(10.0)),
-          //         child: TextField(
-          //           controller: _searchController,
-          //           decoration: InputDecoration(
-          //             hintText: "Search vehicle...",
-          //             border: InputBorder.none,
-          //             icon: Icon(Icons.search, color: Colors.grey),
-          //           ),
-          //           onChanged: (query) {
-          //             setState(() {
-          //               _searchQuery = query;
-          //             });
-          //           },
-          //         ),
-          //       ),
-          //     ),
-          //     Expanded(
-          //       child: RefreshIndicator(
-          //         onRefresh: () async {
-          //           await viewModel.fetchVehicleData();
-          //         },
-          //         child: viewModel.isLoading
-          //             ? Center(child: CircularProgressIndicator())
-          //             : filteredVehicles.isEmpty
-          //             ? ListView(
-          //               physics: AlwaysScrollableScrollPhysics(),
-          //               children: [
-          //                 SizedBox(height: 200),
-          //                 Center(child: Text("No vehicles found")),
-          //               ],
-          //             )
-          //             //? Center(child: Text("No vehicles found"))
-          //             : ListView.builder(
-          //           itemCount: filteredVehicles.length,
-          //           itemBuilder: (context, index) {
-          //             return Card(
-          //               margin: EdgeInsets.symmetric(horizontal: SizeConfig.adaptiveWidth(12), vertical: SizeConfig.adaptiveHeight(6)),
-          //               child: ListTile(
-          //                 title: Text(filteredVehicles[index]),
-          //                 trailing: Icon(Icons.arrow_forward_ios_rounded, color: Colors.grey),
-          //                 onTap: () {
-          //                   Navigator.push(
-          //                     context,
-          //                     MaterialPageRoute(
-          //                       builder: (context) =>
-          //                           GateActivityDetailsPage(vehicleNumber: filteredVehicles[index]),
-          //                     ),
-          //                   );
-          //
-          //                   Provider.of<GateActivityViewModel>(context,listen: false).fetchVehicleData();
-          //
-          //                 },
-          //               ),
-          //             );
-          //           },
-          //         ),
-          //       ),
-          //     ),
-          //   ],
-          // );
           return Column(
             children: [
               // Search and Date Picker Row
@@ -219,39 +159,45 @@ class _GateActivityPageState extends State<GateActivityPage> {
                       Center(child: Text(viewModel.vehicleData?.message ?? "No Allotted or Out Sheded buses found for today.")),
                     ],
                   )
-                  //     : ListView.builder(
-                  //   itemCount: filteredVehicles.length,
-                  //   itemBuilder: (context, index) {
-                  //     return Card(
-                  //       margin: EdgeInsets.symmetric(
-                  //         horizontal: SizeConfig.adaptiveWidth(12),
-                  //         vertical: SizeConfig.adaptiveHeight(6),
-                  //       ),
-                  //       child: ListTile(
-                  //         title: Text(filteredVehicles[index]),
-                  //         trailing: Icon(Icons.arrow_forward_ios_rounded, color: Colors.grey),
-                  //         onTap: () {
-                  //           Navigator.push(
-                  //             context,
-                  //             MaterialPageRoute(
-                  //               builder: (context) => GateActivityDetailsPage(
-                  //                 vehicleNumber: filteredVehicles[index],
-                  //                 operationDate: _dateController.text,
-                  //               ),
-                  //             ),
-                  //           );
-                  //
-                  //           Provider.of<GateActivityViewModel>(context, listen: false)
-                  //               .fetchVehicleData(date: _dateController.text);
-                  //         },
-                  //       ),
-                  //     );
-                  //   },
-                  // ),
                   :ListView.builder(
                     itemCount: filteredVehicles.length,
                     itemBuilder: (context, index) {
                       final vehicle = filteredVehicles[index];
+
+                      // Safe ETM Status
+                      String etmStatus = (vehicle.ETMStatus == null ||
+                          vehicle.ETMStatus.toString().trim().isEmpty)
+                          ? "Not Available"
+                          : vehicle.ETMStatus.toString();
+
+                      Color etmBadgeColor;
+                      Color etmTextColor;
+
+                      switch (etmStatus.toLowerCase()) {
+                        case "online":
+                          etmBadgeColor = Colors.green.shade100;
+                          etmTextColor = Colors.green.shade800;
+                          break;
+
+                        case "open":
+                          etmBadgeColor = Colors.blue.shade100;
+                          etmTextColor = Colors.blue.shade800;
+                          break;
+
+                        case "closed":
+                          etmBadgeColor = Colors.red.shade100;
+                          etmTextColor = Colors.red.shade800;
+                          break;
+
+                        case "processed":
+                          etmBadgeColor = Colors.purple.shade100;
+                          etmTextColor = Colors.purple.shade800;
+                          break;
+
+                        default:
+                          etmBadgeColor = Colors.grey.shade300;
+                          etmTextColor = Colors.grey.shade700;
+                      }
                       return Card(
                         margin: EdgeInsets.symmetric(
                           horizontal: SizeConfig.adaptiveWidth(12),
@@ -273,158 +219,6 @@ class _GateActivityPageState extends State<GateActivityPage> {
                           ),
                           subtitle: Padding(
                             padding: EdgeInsets.only(top: SizeConfig.adaptiveWidth(8)),
-                            // child: Row(
-                            //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            //   children: [
-                            //     // Status badge
-                            //     Container(
-                            //       padding: EdgeInsets.symmetric(horizontal: SizeConfig.adaptiveWidth(8), vertical: SizeConfig.adaptiveHeight(4)),
-                            //       decoration: BoxDecoration(
-                            //         // color: Colors.blue.shade100,
-                            //         color: vehicle.status.toLowerCase() == 'Alloted'
-                            //             ? Colors.teal.shade100
-                            //             : Colors.blueGrey.shade100,
-                            //         borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(12)),
-                            //       ),
-                            //       child: Text(
-                            //         vehicle.status,
-                            //         style: TextStyle(
-                            //           color: Colors.teal.shade900,
-                            //           fontWeight: FontWeight.bold,
-                            //           fontSize: SizeConfig.adaptiveFontSize(12),
-                            //         ),
-                            //       ),
-                            //     ),
-                            //     SizedBox(height: SizeConfig.adaptiveHeight(4)), // space between status and shift
-                            //     Container(
-                            //       padding: EdgeInsets.symmetric(horizontal: SizeConfig.adaptiveWidth(8), vertical: SizeConfig.adaptiveHeight(4)),
-                            //       decoration: BoxDecoration(
-                            //         color: vehicle.shift.toLowerCase() == 'Evening'
-                            //             ? Colors.red.shade100
-                            //             : Colors.green.shade100,
-                            //         borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(12)),
-                            //       ),
-                            //       child: Text(
-                            //         "Shift: ${vehicle.shift}", // assuming vehicle.shift is available
-                            //         style: TextStyle(
-                            //           color: Colors.green.shade900,
-                            //           fontWeight: FontWeight.bold,
-                            //           fontSize: SizeConfig.adaptiveFontSize(12),
-                            //         ),
-                            //       ),
-                            //     ),
-                            //
-                            //
-                            //     // Operation date
-                            //     Text(
-                            //       vehicle.operationDate,
-                            //       style: TextStyle(
-                            //         fontSize: SizeConfig.adaptiveFontSize(12),
-                            //         color: Colors.teal,
-                            //       ),
-                            //     ),
-                            //   ],
-                            // ),
-                            // child: Row(
-                            //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            //   crossAxisAlignment: CrossAxisAlignment.start,
-                            //   children: [
-                            //     // LEFT SIDE: Duty Name + Shift
-                            //     Column(
-                            //       crossAxisAlignment: CrossAxisAlignment.start,
-                            //       children: [
-                            //         // Duty Name
-                            //         Container(
-                            //           padding: EdgeInsets.symmetric(
-                            //               horizontal: SizeConfig.adaptiveWidth(8),
-                            //               vertical: SizeConfig.adaptiveHeight(4)),
-                            //           decoration: BoxDecoration(
-                            //             color: Colors.indigo.shade100,
-                            //             borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(12)),
-                            //           ),
-                            //           child: Text(
-                            //             "Duty Name: ${vehicle.DutyName}",
-                            //             style: TextStyle(
-                            //               color: Colors.indigo.shade900,
-                            //               fontWeight: FontWeight.bold,
-                            //               fontSize: SizeConfig.adaptiveFontSize(12),
-                            //             ),
-                            //           ),
-                            //         ),
-                            //         SizedBox(height: SizeConfig.adaptiveHeight(4)),
-                            //
-                            //         // Shift badge
-                            //         Container(
-                            //           padding: EdgeInsets.symmetric(
-                            //               horizontal: SizeConfig.adaptiveWidth(8),
-                            //               vertical: SizeConfig.adaptiveHeight(4)),
-                            //           decoration: BoxDecoration(
-                            //             color: vehicle.shift.toLowerCase() == 'Evening'
-                            //                 ? Colors.red.shade100
-                            //                 : Colors.green.shade100,
-                            //             borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(12)),
-                            //           ),
-                            //           child: Text(
-                            //             "Shift: ${vehicle.shift}",
-                            //             style: TextStyle(
-                            //               color: Colors.green.shade900,
-                            //               fontWeight: FontWeight.bold,
-                            //               fontSize: SizeConfig.adaptiveFontSize(12),
-                            //             ),
-                            //           ),
-                            //         ),
-                            //       ],
-                            //     ),
-                            //
-                            //     // RIGHT SIDE: Operation Date + Status
-                            //     Column(
-                            //       crossAxisAlignment: CrossAxisAlignment.end,
-                            //       children: [
-                            //         // Operation Date
-                            //         Container(
-                            //           padding: EdgeInsets.symmetric(
-                            //               horizontal: SizeConfig.adaptiveWidth(8),
-                            //               vertical: SizeConfig.adaptiveHeight(4)),
-                            //           decoration: BoxDecoration(
-                            //             color: Colors.orange.shade100,
-                            //             borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(12)),
-                            //           ),
-                            //           child: Text(
-                            //             "Date: ${vehicle.operationDate}",
-                            //             style: TextStyle(
-                            //               color: Colors.orange.shade900,
-                            //               fontWeight: FontWeight.bold,
-                            //               fontSize: SizeConfig.adaptiveFontSize(12),
-                            //             ),
-                            //           ),
-                            //         ),
-                            //         SizedBox(height: SizeConfig.adaptiveHeight(4)),
-                            //
-                            //         // Status badge
-                            //         Container(
-                            //           padding: EdgeInsets.symmetric(
-                            //               horizontal: SizeConfig.adaptiveWidth(8),
-                            //               vertical: SizeConfig.adaptiveHeight(4)),
-                            //           decoration: BoxDecoration(
-                            //             color: vehicle.status.toLowerCase() == 'Alloted'
-                            //                 ? Colors.teal.shade100
-                            //                 : Colors.blueGrey.shade100,
-                            //             borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(12)),
-                            //           ),
-                            //           child: Text(
-                            //             "Status: ${vehicle.status}",
-                            //             style: TextStyle(
-                            //               color: Colors.teal.shade900,
-                            //               fontWeight: FontWeight.bold,
-                            //               fontSize: SizeConfig.adaptiveFontSize(12),
-                            //             ),
-                            //           ),
-                            //         ),
-                            //       ],
-                            //     ),
-                            //   ],
-                            // ),
-
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -471,6 +265,30 @@ class _GateActivityPageState extends State<GateActivityPage> {
                                           "Shift: ${vehicle.shift}",
                                           style: TextStyle(
                                             color: Colors.green.shade900,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: SizeConfig.adaptiveFontSize(12),
+                                          ),
+                                          softWrap: true,
+                                        ),
+                                      ),
+                                      SizedBox(height: SizeConfig.adaptiveHeight(4)),
+                                      //ETM No
+                                      Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: SizeConfig.adaptiveWidth(8),
+                                          vertical: SizeConfig.adaptiveHeight(4),
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: etmBadgeColor,   // ✅ same background as ETM Status
+                                          borderRadius: BorderRadius.circular(
+                                              SizeConfig.adaptiveRadius(12)),
+                                        ),
+                                        child: Text(
+                                          "ETM No: ${vehicle.ETM == null || vehicle.ETM.toString().trim().isEmpty
+                                              ? 'Not Available'
+                                              : vehicle.ETM}",
+                                          style: TextStyle(
+                                            color: etmTextColor,   // ✅ same dynamic text color
                                             fontWeight: FontWeight.bold,
                                             fontSize: SizeConfig.adaptiveFontSize(12),
                                           ),
@@ -532,13 +350,35 @@ class _GateActivityPageState extends State<GateActivityPage> {
                                           softWrap: true,
                                         ),
                                       ),
+
+                                      ///ETM STatus
+                                      SizedBox(height: SizeConfig.adaptiveHeight(4)),
+
+                                      Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: SizeConfig.adaptiveWidth(8),
+                                          vertical: SizeConfig.adaptiveHeight(4),
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: etmBadgeColor,
+                                          borderRadius: BorderRadius.circular(
+                                              SizeConfig.adaptiveRadius(12)),
+                                        ),
+                                        child: Text(
+                                          "ETM Status: $etmStatus",
+                                          style: TextStyle(
+                                            color: etmTextColor,   // ✅ dynamic text color
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: SizeConfig.adaptiveFontSize(12),
+                                          ),
+                                          softWrap: true,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
                               ],
                             ),
-
-
                           ),
                           trailing: Icon(Icons.arrow_forward_ios_rounded, color: Colors.blueGrey),
                           onTap: () {
@@ -568,5 +408,9 @@ class _GateActivityPageState extends State<GateActivityPage> {
         },
       ),
     );
+
+
   }
+
+
 }

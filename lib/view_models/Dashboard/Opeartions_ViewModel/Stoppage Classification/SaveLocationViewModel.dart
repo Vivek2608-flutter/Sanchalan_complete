@@ -536,11 +536,11 @@ class SaveLocationViewModel extends ChangeNotifier {
 
       final double computedRadius = radius ?? 40.0;
       String finalSuffix = suffix.isNotEmpty ? suffix : 'A';
-      String finalName = name.trim();
-      if (parentStoppage != null) {
-        finalSuffix = 'B';
-        finalName = "${parentStoppage.name} $finalSuffix";
-      }
+      // String finalName = name.trim();
+      // if (parentStoppage != null) {
+      //   finalSuffix = 'B';
+      //   finalName = "${parentStoppage.name} $finalSuffix";
+      // }
 
       final prefs = await SharedPreferences.getInstance();
       final token = prefs.getString('authToken') ?? '';
@@ -557,7 +557,7 @@ class SaveLocationViewModel extends ChangeNotifier {
         'radius': computedRadius,
         'stoppage_code': stoppageCode,
         'stoppage_category': category,
-        'suffix': finalSuffix,
+        'suffix': suffix,
         'parent_id': parentStoppage?.id ?? '',
         'latitude': location.latitude,
         'longitude': location.longitude,
@@ -588,10 +588,6 @@ class SaveLocationViewModel extends ChangeNotifier {
           fileEntries.add(MapEntry("images[$i]", images[i])); // ✅ unique key for each file
         }
       }
-
-
-
-
 
       final apiService = ApiService();
       await apiService.sendMultipartDataWithFiles(
@@ -638,5 +634,121 @@ class SaveLocationViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+
+
+
+  ///update part
+
+  Future<void> updateLocation({
+    required LocationModel location,
+    required int stoppageId,
+    required String name,
+    required String alias,
+    required String stoppageCode,
+    required String district,
+    required String districtCode,
+    required String stateCode,
+    required String suffix,
+    required String towards,
+    required String stoppageDescription,
+    required String infraType,
+    required String wheelchairAccess,
+    required String category,
+    List<String>? selectedLandmarks, // <- make nullable
+    double? radius,
+    double? latitude,
+    double? longitude,
+    List<Map<String, double>>? polygonPoints,
+    int? noOfBqs,
+    List<File>? images,
+  }) async {
+    isLoading = true;
+    isSuccess = false;
+    errorMessage = null;
+    notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('authToken') ?? '';
+
+      if (token.isEmpty) {
+        errorMessage = "Missing auth token";
+        notifyListeners();
+        return;
+      }
+
+
+
+
+      final Map<String, dynamic> requestBody = {
+        'id': stoppageId,
+        'name': name,
+        'alias': alias,
+        'latitude': latitude ?? location.latitude,
+        'longitude': longitude ?? location.longitude,
+        'stoppage_code': stoppageCode,
+        'district_region': district,
+        'district_code': districtCode,
+        'state_code': stateCode,
+        'suffix': suffix,
+        'towards_directions': towards,
+        'stoppage_description': stoppageDescription,
+        'bqs_type': infraType,
+        'wheelchair_accessible': wheelchairAccess,
+        'stoppage_category': category,
+        'radius': radius?.toString() ?? location.radius.toString(),
+        'shape_coordinates': jsonEncode(polygonPoints ?? []),
+        if (selectedLandmarks != null && selectedLandmarks.isNotEmpty)
+          'nearby_landmarks': selectedLandmarks.join(', '),
+        if (infraType == 'BQS' && noOfBqs != null) 'no_of_bqs': noOfBqs.toString(),
+      };
+
+      // Attach files if any
+      final List<MapEntry<String, File>> fileEntries = [];
+      if (images != null && images.isNotEmpty) {
+        for (int i = 0; i < images.length; i++) {
+          fileEntries.add(MapEntry("images[$i]", images[i]));
+        }
+      }
+
+      final apiService = ApiService();
+      await apiService.sendMultipartDataWithFiles(
+        endpoint: "stoppage_planNew.php",
+        token: token,
+        requestBody: requestBody,
+        files: fileEntries,
+        onSuccess: (data) {
+          if (data['status'] == 'success') {
+            isSuccess = true;
+            errorMessage = null;
+          } else {
+            isSuccess = false;
+            errorMessage = data['message'] ?? 'Unknown error';
+          }
+          notifyListeners();
+        },
+        onError: (err) {
+          isSuccess = false;
+          if (err is Map && err.containsKey('message')) {
+            errorMessage = err['message'];
+          } else if (err is String) {
+            errorMessage = err;
+          } else {
+            errorMessage = 'Unknown error';
+          }
+          notifyListeners();
+        },
+      );
+    } catch (e) {
+      isSuccess = false;
+      errorMessage = e.toString();
+      notifyListeners();
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
 }
 

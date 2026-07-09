@@ -18,11 +18,11 @@ class NewDriverVerificationViewModel with ChangeNotifier {
   // Getter for driverId
   int? get driverId => _driverId;
 
-  // // Setter for driverId
-  // void setDriverId(int driverId) {
-  //   _driverId = driverId;
-  //   notifyListeners(); // Notify listeners to update the UI
-  // }
+  // Setter for driverId
+  void setDriverId(int driverId) {
+    _driverId = driverId;
+    notifyListeners(); // Notify listeners to update the UI
+  }
 
   /// Fetches OTP for the provided mobile number and Aadhaar number
   Future<void> getOtp(BuildContext context) async {
@@ -54,23 +54,44 @@ class NewDriverVerificationViewModel with ChangeNotifier {
       }
 
       // Make API request for OTP
-      final response = await ApiService().postRequest<Map<String, dynamic>>(
+      // final response = await ApiService().postRequest<Map<String, dynamic>>(
+      final responseRaw = await ApiService().postRequest(
         'otpverify.php',
         body: {
           'token': token,
           'aadhar_no': aadhaarNumber,
           'mobile_no': mobileNumber,
-          // 'id': _driverId, // Use _driverId here
+          'id': _driverId, // Use _driverId here
           'type': "driver",
           "subType": "generateOTP"
         },
         onSuccess: (data) => data,
       );
       // print(_driverId);
-      print(response);
+      print('OTP generation response: $responseRaw');
+
+      // ✅ Dio-safe handling
+      if (responseRaw is String) {
+        _showSnackBar(context, responseRaw);
+        return;
+      }
+
+      if (responseRaw is! Map<String, dynamic>) {
+        _showSnackBar(context, 'Unexpected server response');
+        return;
+      }
+
+      final response = responseRaw;
+
+      if (response == null) {
+        _showSnackBar(context, 'No response from server. Please try again.');
+        return;
+      }
+
+      print('OTP generation response: $response');
 
       if (response['status'] == 'success') {
-        // _driverId = response['driver_id'];  // Set the driver ID from the API response
+        _driverId = response['driver_id'];  // Set the driver ID from the API response
         otpExpiryTime = '10:00'; // This could be updated dynamically from the API response if available
         final receivedOtp = response['otp'].toString();
 
@@ -122,10 +143,10 @@ class NewDriverVerificationViewModel with ChangeNotifier {
       return false;
     }
 
-    // if (_driverId == null) {
-    //   _showSnackBar(context, 'Invalid driver ID. Please request OTP again.');
-    //   return false;
-    // }
+    if (_driverId == null) {
+      _showSnackBar(context, 'Invalid driver ID. Please request OTP again.');
+      return false;
+    }
 
     _setLoading(true);
 
@@ -135,14 +156,15 @@ class NewDriverVerificationViewModel with ChangeNotifier {
         throw Exception('No token available. Please log in again.');
       }
 
-      final response = await ApiService().postRequest<Map<String, dynamic>>(
+      // final response = await ApiService().postRequest<Map<String, dynamic>>(
+      final responseRaw = await ApiService().postRequest(
         'otpverify.php',
         body: {
           'token': token,
           'aadhar_no': aadhaarNumber,
           'mobile_no': mobileNumber,
           'otp': otp,
-          // 'id': _driverId, // Use _driverId here
+          'id': _driverId, // Use _driverId here
           'type': "driver",
           'subType': "verifyOTP",
         },
@@ -150,6 +172,18 @@ class NewDriverVerificationViewModel with ChangeNotifier {
 
       );
 
+      // ✅ Dio-safe
+      if (responseRaw is String) {
+        _showSnackBar(context, responseRaw);
+        return false;
+      }
+
+      if (responseRaw is! Map<String, dynamic>) {
+        _showSnackBar(context, 'Unexpected server response');
+        return false;
+      }
+
+      final response = responseRaw;
 
 
       if (response['status'] == 'success') {
@@ -198,13 +232,23 @@ class NewDriverVerificationViewModel with ChangeNotifier {
   }
 
   /// Handles common API errors
+  // void _handleApiError(BuildContext context, dynamic error) {
+  //   if (error.toString().contains("409")) {
+  //     _showSnackBar(context, 'The mobile number or Aadhaar number is already registered.');
+  //   } else {
+  //     _showSnackBar(context, 'An error occurred: ${error.toString()}');
+  //   }
+  // }
+
   void _handleApiError(BuildContext context, dynamic error) {
-    if (error.toString().contains("409")) {
-      _showSnackBar(context, 'The mobile number or Aadhaar number is already registered.');
-    } else {
-      _showSnackBar(context, 'An error occurred: ${error.toString()}');
-    }
+    final message = error
+        .toString()
+        .replaceFirst('Exception:', '')
+        .trim();
+
+    _showSnackBar(context, message.isEmpty ? 'Something went wrong' : message);
   }
+
 
   /// Sets the loading state and notifies listeners
   void _setLoading(bool value) {

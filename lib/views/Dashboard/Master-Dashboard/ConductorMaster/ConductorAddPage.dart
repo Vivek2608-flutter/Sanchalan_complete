@@ -10,7 +10,7 @@ import '../../../../widgets/buildDropdownField.dart';
 class ConductorAddPage extends StatelessWidget {
 
   // String? selectedOption = 'Temporary';
-  final ValueNotifier<String?> selectedOptionNotifier = ValueNotifier<String?>(null);
+  // final ValueNotifier<String?> selectedOptionNotifier = ValueNotifier<String?>(null);
 
 
   @override
@@ -21,12 +21,12 @@ class ConductorAddPage extends StatelessWidget {
     final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
 
     if (args != null) {
-      conductorAddViewModel.conductorId = args['id'];
+      // conductorAddViewModel.conductorId = args['id'];
       conductorAddViewModel.conductorMobileController.text = args['mobileNumber']?.toString() ?? '';
       conductorAddViewModel.adharCardController.text = args['aadhaarNumber']?.toString() ?? '';
     }
 
-    print('onductor ID in AddConductor Screen: ${conductorAddViewModel.conductorId}');
+    // print('onductor ID in AddConductor Screen: ${conductorAddViewModel.conductorId}');
 
     Widget buildInputField({
       required String label,
@@ -452,41 +452,73 @@ class ConductorAddPage extends StatelessWidget {
 
             SizedBox(height: SizeConfig.adaptiveHeight(8.0)), // Spacing between title and card
 
-            Card(
-              elevation: 3, // Shadow effect
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(10.0)),
-              ),
-              child: Padding(
-                padding: SizeConfig.adaptivePadding(12.0),
-                child: ValueListenableBuilder<String?>(
-                  valueListenable: selectedOptionNotifier,
-                  builder: (context, selectedOption, _) {
-                    return DropdownButtonFormField<String>(
-                      value: selectedOption,
-                      decoration: InputDecoration(
-                        border: InputBorder.none, // Removed border
-                        contentPadding: EdgeInsets.symmetric( horizontal: SizeConfig.adaptiveWidth(12),
-                            vertical: SizeConfig.adaptiveHeight(10)),
+            // Card(
+            //   elevation: 3, // Shadow effect
+            //   shape: RoundedRectangleBorder(
+            //     borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(10.0)),
+            //   ),
+            //   child: Padding(
+            //     padding: SizeConfig.adaptivePadding(12.0),
+            //     child: ValueListenableBuilder<String?>(
+            //       valueListenable: selectedOptionNotifier,
+            //       builder: (context, selectedOption, _) {
+            //         return DropdownButtonFormField<String>(
+            //           value: selectedOption,
+            //           decoration: InputDecoration(
+            //             border: InputBorder.none, // Removed border
+            //             contentPadding: EdgeInsets.symmetric( horizontal: SizeConfig.adaptiveWidth(12),
+            //                 vertical: SizeConfig.adaptiveHeight(10)),
+            //           ),
+            //           onChanged: (String? newValue) {
+            //             selectedOptionNotifier.value = newValue;
+            //           },
+            //           items: ['Temporary', 'Permanent']
+            //               .map((String option) => DropdownMenuItem<String>(
+            //             value: option,
+            //             child: Text(option),
+            //           ))
+            //               .toList(),
+            //         );
+            //       },
+            //     ),
+            //   ),
+            // ),
+
+          Card(
+            elevation: 3,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(SizeConfig.adaptiveRadius(10.0)),
+            ),
+            child: Padding(
+              padding: SizeConfig.adaptivePadding(12.0),
+              child: ValueListenableBuilder<String?>(
+                valueListenable: conductorAddViewModel.selectedOptionNotifier,
+                builder: (context, selectedOption, _) {
+                  return DropdownButtonFormField<String>(
+                    value: selectedOption,
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: SizeConfig.adaptiveWidth(12),
+                        vertical: SizeConfig.adaptiveHeight(10),
                       ),
-                      onChanged: (String? newValue) {
-                        selectedOptionNotifier.value = newValue;
-                      },
-                      items: ['Temporary', 'Permanent']
-                          .map((String option) => DropdownMenuItem<String>(
+                    ),
+                    onChanged: conductorAddViewModel.setSelectedOption,
+                    items: const ['Temporary', 'Permanent']
+                        .map(
+                          (option) => DropdownMenuItem<String>(
                         value: option,
                         child: Text(option),
-                      ))
-                          .toList(),
-                    );
-                  },
-                ),
+                      ),
+                    )
+                        .toList(),
+                  );
+                },
               ),
             ),
+          ),
 
-
-
-            SizedBox(height: SizeConfig.adaptiveHeight(20.0)),
+          SizedBox(height: SizeConfig.adaptiveHeight(20.0)),
             buildImagePicker(
               context: context,
               label: "Aadhaar Card Photo",
@@ -504,6 +536,14 @@ class ConductorAddPage extends StatelessWidget {
               isMandatory: true,
             ),
             SizedBox(height: SizeConfig.adaptiveHeight(20.0)),
+            buildImagePicker(
+              context: context,
+              label: "Profile Pic",
+              fieldName: "photoFile",
+              imageFile: conductorAddViewModel.photoFile,
+              isMandatory: false,
+
+            ),
           ],
         ),
       ),

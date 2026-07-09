@@ -15,6 +15,7 @@ class DutiesAllotmentViewModel extends ChangeNotifier {
   List<MarshalModel> marshalList = [];
 
 
+
   // Future<void> fetchData(String type,{String? operationDate}) async {
   //   if (isLoading) return;
   //   isLoading = true;
@@ -96,7 +97,7 @@ class DutiesAllotmentViewModel extends ChangeNotifier {
           "type": type,
           if (operationDate != null) "operation_date": operationDate,
         },
-        includeTokenInQuery: true,
+        includeTokenInQuery: false,
         onSuccess: (data) => data,
       );
 
@@ -184,7 +185,7 @@ class DutiesAllotmentViewModel extends ChangeNotifier {
 
 
 
-
+///=============================DutiesAllotment details Api======================
   Future<void> submitDutiesAllotment({
     required String dutyId,dutyName,
     String? bus,
@@ -192,6 +193,9 @@ class DutiesAllotmentViewModel extends ChangeNotifier {
     String? conductor,
     required BuildContext context,}) async {
     if (isLoading) return;
+
+
+    print('$bus, $driver, $conductor');
     //  Validate inputs first
     if (bus == null || bus.isEmpty || driver == null || driver.isEmpty || conductor == null || conductor.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -270,6 +274,8 @@ class DutiesAllotmentViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+
+  ///==========================Dutiesallotment duty.php url API ENDPOINT=========================
   Future<void> submitHeldupDuties({
     required String dutyId,
     required String remarks,
@@ -461,10 +467,5 @@ class DutiesAllotmentViewModel extends ChangeNotifier {
     notifyListeners(); // <-- Ensure listeners are notified even on failure
     return false;
   }
-
-
-
-
-
 
 }

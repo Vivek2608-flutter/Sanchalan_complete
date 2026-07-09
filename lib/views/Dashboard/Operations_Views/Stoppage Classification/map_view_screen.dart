@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:qtloads_sanchalan/Utils/CommonAppBar.dart';
 import 'dart:ui';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../../../view_models/Dashboard/Opeartions_ViewModel/Stoppage Classification/webview_viewmodel.dart';
@@ -145,24 +146,27 @@ class _WebViewScreen extends StatelessWidget {
       },
       child: Scaffold(
         backgroundColor: Colors.white,
-        appBar: AppBar(
-          title: Text(
-            "Stoppage Classification",
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: SizeConfig.adaptiveFontSize(20.0),
-            ),
-          ),
-          backgroundColor: const Color(0xFF00559D),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
-            onPressed: () async {
-              if (await viewModel.goBack()) {
-                Navigator.pop(context);
-              }
-            },
-          ),
+        appBar: CommonAppBar(
+          title: "Stoppage Classification",
         ),
+        // appBar: AppBar(
+        //   title: Text(
+        //     "Stoppage Classification",
+        //     style: TextStyle(
+        //       color: Colors.white,
+        //       fontSize: SizeConfig.adaptiveFontSize(20.0),
+        //     ),
+        //   ),
+        //   backgroundColor: const Color(0xFF00559D),
+        //   leading: IconButton(
+        //     icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
+        //     onPressed: () async {
+        //       if (await viewModel.goBack()) {
+        //         Navigator.pop(context);
+        //       }
+        //     },
+        //   ),
+        // ),
         body: SafeArea(
           child: Stack(
             children: [

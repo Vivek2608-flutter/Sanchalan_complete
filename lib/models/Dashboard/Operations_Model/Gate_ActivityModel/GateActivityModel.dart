@@ -1,42 +1,3 @@
-// class GateActivityModel {
-//   final String status;
-//   final String message;
-//   final List<String> vehicles;
-//
-//   GateActivityModel({
-//     required this.status,
-//     required this.message,
-//     required this.vehicles,
-//   });
-//
-//   factory GateActivityModel.fromJson(Map<String, dynamic> json) {
-//     return GateActivityModel(
-//       status: json['status'] ?? 'unknown',
-//       message: json['message'] ?? '',
-//       vehicles: (json['vehicles'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
-//     );
-//   }
-//
-//   Map<String, dynamic> toJson() {
-//     return {
-//       'status': status,
-//       'message': message,
-//       'vehicles': vehicles,
-//     };
-//   }
-//
-//   GateActivityModel copyWith({
-//     String? status,
-//     String? message,
-//     List<String>? vehicles,
-//   }) {
-//     return GateActivityModel(
-//       status: status ?? this.status,
-//       message: message ?? this.message,
-//       vehicles: vehicles ?? this.vehicles,
-//     );
-//   }
-// }
 
 class Vehicle {
   final String bus;
@@ -44,6 +5,8 @@ class Vehicle {
   final String shift;
   final String operationDate;
   final String DutyName;
+  final String ETM;
+  final String ETMStatus;
 
   Vehicle({
     required this.bus,
@@ -51,6 +14,8 @@ class Vehicle {
     required this.shift,
     required this.operationDate,
     required this.DutyName,
+    required this.ETM,
+    required this.ETMStatus,
   });
 
   factory Vehicle.fromJson(Map<String, dynamic> json) {
@@ -60,6 +25,8 @@ class Vehicle {
       shift: json['shift'] ?? '',
       operationDate: json['operation_date'] ?? '',
       DutyName: json['duty_name'] ?? '',
+      ETM: json['etm'] ?? '',
+      ETMStatus: json['etm_status'] ?? '',
     );
   }
 
@@ -70,6 +37,8 @@ class Vehicle {
       'shift': shift,
       'operation_date': operationDate,
       'duty_name': DutyName,
+      'etm': ETM,
+      'etm_status': ETMStatus,
     };
   }
 }

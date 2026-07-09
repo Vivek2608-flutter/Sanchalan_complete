@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:qtloads_sanchalan/Utils/CommonAppBar.dart';
 
 import '../../../../Utils/size_config.dart';
 import '../../../../services/network_service.dart';
@@ -35,13 +36,8 @@ class _FuelingActivityPageState extends State<FuelingActivityPage> {
   Widget build(BuildContext context) {
     SizeConfig.init(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Fueling Activity", style: TextStyle(color: Colors.white, fontSize: SizeConfig.adaptiveFontSize(20.0))),
-        backgroundColor: Color(0xFF00559D),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
+      appBar: CommonAppBar(
+        title: "Fueling Activity",
       ),
       body: Consumer<FuelingActivityViewModel>(
         builder: (context, viewModel, child) {

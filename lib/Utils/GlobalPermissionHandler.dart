@@ -583,17 +583,24 @@ class GlobalPermissionHandler {
 
       Map<Permission, PermissionStatus> result;
 
+      // if (sdkInt >= 33 || androidVersion >= 13) {
+      //   // Android 13+ - request granular media permissions
+      //   result = await [
+      //     Permission.photos,
+      //   ].request();
+      // } else {
+      //   // Android 6 to 12 - request legacy storage permission
+      //   result = await [Permission.storage].request();
+      // }
+
       if (sdkInt >= 33 || androidVersion >= 13) {
-        // Android 13+ - request granular media permissions
-        result = await [
-          Permission.photos,
-          Permission.videos,
-          Permission.audio,
-        ].request();
+        // Android 13+ → DO NOT REQUEST MEDIA PERMISSION
+        debugPrint("Android 13+ detected → No media permission needed.");
+        return true;
       } else {
-        // Android 6 to 12 - request legacy storage permission
         result = await [Permission.storage].request();
       }
+
 
       final allGranted = result.values.every((status) => status.isGranted);
 
@@ -628,14 +635,18 @@ class GlobalPermissionHandler {
       Permission.camera,
       Permission.locationWhenInUse,
       if (Platform.isAndroid)
+        // if (sdkInt >= 33 || androidVersion >= 13)
+        //   ...[
+        //     Permission.photos,
+        //
+        //   ]
+        // else
+        //   Permission.storage,
         if (sdkInt >= 33 || androidVersion >= 13)
-          ...[
-            Permission.photos,
-            Permission.videos,
-            Permission.audio,
-          ]
+          ...[] // do not request any media permission
         else
           Permission.storage,
+
       if (Platform.isIOS) Permission.photos,
     ];
 

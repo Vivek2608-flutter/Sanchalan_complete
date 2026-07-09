@@ -121,19 +121,18 @@ class ReportsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     SizeConfig.init(context);
 
-    final List<String> items = ['Driver Memo'];
+    final List<String> items = ['Driver Memo', 'Schedule Memo',];
 
     final List<Color> cardColors = [
-    Color(0xFF3B82F6),
+    Color(0xFF3B82F6),Color(0xFF10B981),
 
     ];
 
     final List<IconData> icons = [
-      Icons.add_chart_rounded,
-
+      Icons.add_chart_rounded,Icons.schedule_rounded,
     ];
 
-    final List<String> routes = ['/driverMemo'];
+    final List<String> routes = ['/driverMemo','/scheduleMemo',];
 
     return Scaffold(
       appBar: AppBar(

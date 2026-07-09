@@ -203,7 +203,7 @@ class DriverDetailsViewModel extends ChangeNotifier {
   void _assignImageToField(String fieldName, File imageFile) {
     final imagePath = imageFile.path;
     switch (fieldName) {
-      case 'photoFile':
+      case 'id_proof_file':
       //photoFile = XFile(imageFile.path);
         photoFile = XFile(imagePath);
         break;
@@ -243,7 +243,7 @@ class DriverDetailsViewModel extends ChangeNotifier {
   }
 
 
-
+//====================Driver api end point and Creates a new driver record (Multipart)
   Future<void> updateDriver(BuildContext context, Driver driver) async {
     //if (_formKey.currentState?.validate() != true) return;
 
@@ -311,9 +311,9 @@ class DriverDetailsViewModel extends ChangeNotifier {
       }
 
       if (photoFile != null) {
-        files.add(MapEntry('photo_file', await processXFile(photoFile)));
+        files.add(MapEntry('id_proof_file', await processXFile(photoFile)));
       } else if (driver.photoFile?.isNotEmpty == true) {
-        files.add(MapEntry('photo_file', await processURLFile(driver.photoFile!)));
+        files.add(MapEntry('id_proof_file', await processURLFile(driver.photoFile!)));
       }
 
       // Filter allowed file types
@@ -326,7 +326,7 @@ class DriverDetailsViewModel extends ChangeNotifier {
         final size = await f.value.length();
         debugPrint("📂 ${f.key} - ${f.value.path} - ${(size / 1024).toStringAsFixed(2)} KB");
       }
-
+///====================Driver details api end point Updates driver profile and documents========================
       await ApiService().sendMultipartDataWithFiles(
         endpoint: 'updatedetails.php',
         token: token,

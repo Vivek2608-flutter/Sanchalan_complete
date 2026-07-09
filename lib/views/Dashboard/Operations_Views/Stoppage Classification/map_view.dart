@@ -476,6 +476,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
+import 'package:qtloads_sanchalan/Utils/CommonAppBar.dart';
 import '../../../../Utils/size_config.dart';
 import '../../../../models/Dashboard/Operations_Model/Stoppage Classification/stoppage_model.dart';
 import '../../../../view_models/Dashboard/Opeartions_ViewModel/Stoppage Classification/map_view_model.dart';
@@ -543,18 +544,21 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF00559D),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: const Text(
-          "Stoppage Planner",
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
+      appBar: CommonAppBar(
+        title: "Stoppage Planner",
       ),
+      // appBar: AppBar(
+      //   backgroundColor: const Color(0xFF00559D),
+      //   elevation: 0,
+      //   leading: IconButton(
+      //     icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+      //     onPressed: () => Navigator.of(context).pop(),
+      //   ),
+      //   title: const Text(
+      //     "Stoppage Planner",
+      //     style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+      //   ),
+      // ),
       body: Consumer<MapViewModel>(
         builder: (context, vm, _) {
           final location = vm.currentLocation;
@@ -617,16 +621,36 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                       .firstWhere(
                         (poi) => LatLng(poi.latitude, poi.longitude) == position,
                     orElse: () => LocationModel(
-                      latitude: 0,
-                      longitude: 0,
-                      name: "POI",
-                      address: "",
-                      stoppageCode: "",
                       id: 0,
-                      radius: 0,
-                      ApprovedStatus: "",
+                      name: "POI",
+                      stoppageCategory: "Unknown",
+                      radius: 0.0,
+                      stoppageCode: "",
+                      suffix: "",
+                      parentId: 0,
+                      parentName: null,
+                      latitude: 0.0,
+                      longitude: 0.0,
+                      address: "",
+                      districtRegion: "",
+                      districtCode: "",
+                      stateCode: null,
+                      towardsDirections: "",
+                      nearbyLandmarks: "",
+                      stoppageDescription: null,
+                      bqsType: "",
+                      noOfBqs: 0,
+                      alias: "",
+                      newCode: "",
+                      wheelchairAccessible: "",
+                      stoppageStatus: "",
                       SurveyStatus: "",
+                      ApprovedStatus: "",
                       shapeType: "",
+                      shapeCoordinates: "",
+                      images: "",
+                      planner: null,
+                      distance: null,
                     ),
                   )
                       .name ??
@@ -637,25 +661,81 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                       .firstWhere(
                         (poi) => LatLng(poi.latitude, poi.longitude) == position,
                     orElse: () => LocationModel(
-                      latitude: 0,
-                      longitude: 0,
-                      name: "POI",
-                      address: "",
-                      stoppageCode: "",
                       id: 0,
+                      name: "POI",
+                      stoppageCategory: "Unknown",
                       radius: vm.radius,
-                      ApprovedStatus: "",
+                      stoppageCode: "",
+                      suffix: "",
+                      parentId: 0,
+                      parentName: null,
+                      latitude: 0.0,
+                      longitude: 0.0,
+                      address: "",
+                      districtRegion: "",
+                      districtCode: "",
+                      stateCode: null,
+                      towardsDirections: "",
+                      nearbyLandmarks: "",
+                      stoppageDescription: null,
+                      bqsType: "",
+                      noOfBqs: 0,
+                      alias: "",
+                      newCode: "",
+                      wheelchairAccessible: "",
+                      stoppageStatus: "",
                       SurveyStatus: "",
+                      ApprovedStatus: "",
                       shapeType: "",
+                      shapeCoordinates: "",
+                      images: "",
+                      planner: null,
+                      distance: null,
                     ),
                   )
                       .address ??
                       "",
                 ),
+
                 // onTapParam: () {
+                //   LocationModel selectedLocation;
+                //
+                //   if (isCurrentLocation) {
+                //     selectedLocation = vm.currentLocation!;
+                //   } else if (vm.searchMode == 'database') {
+                //     // Get full POI from database (already loaded in nearbyPOIs)
+                //     selectedLocation = vm.nearbyPOIs.firstWhere(
+                //           (poi) => LatLng(poi.latitude, poi.longitude) == position,
+                //       orElse: () => LocationModel(
+                //         latitude: position.latitude,
+                //         longitude: position.longitude,
+                //         name: location.name,
+                //         address: location.stoppageCode,
+                //         stoppageCode: location.stoppageCode,
+                //         id: location.id,
+                //         radius: location.radius,
+                //         ApprovedStatus: location.ApprovedStatus,
+                //         SurveyStatus: location.SurveyStatus,
+                //         shapeType: location.shapeType,
+                //       ),
+                //     );
+                //   } else {
+                //     // Default for other modes
+                //     selectedLocation = LocationModel(
+                //       latitude: position.latitude,
+                //       longitude: position.longitude,
+                //       name: "Unknown",
+                //       address: "",
+                //       stoppageCode: "",
+                //       id: 0,
+                //       radius: 0,
+                //       ApprovedStatus: "",
+                //       SurveyStatus: "",
+                //       shapeType: "",
+                //     );
+                //   }
                 //
                 //   showModalBottomSheet(
-                //
                 //     context: context,
                 //     isScrollControlled: true,
                 //     shape: RoundedRectangleBorder(
@@ -663,9 +743,14 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                 //         top: Radius.circular(SizeConfig.adaptiveWidth(16)),
                 //       ),
                 //     ),
-                //     builder: (sheetCtx) => MarkerInfoBottomSheet(sheetContext: sheetCtx),
+                //     // builder: (sheetCtx) => MarkerEditinfoBottomSheet(
+                //     builder: (sheetCtx) => MarkerEditinfoBottomSheet(
+                //       sheetContext: sheetCtx,
+                //       locationModel: selectedLocation, // ✅ Pass the full object here
+                //     ),
                 //   );
                 // },
+
                 onTapParam: () {
                   LocationModel selectedLocation;
 
@@ -675,35 +760,102 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                     // Get full POI from database (already loaded in nearbyPOIs)
                     selectedLocation = vm.nearbyPOIs.firstWhere(
                           (poi) => LatLng(poi.latitude, poi.longitude) == position,
-                      orElse: () => LocationModel(
+                      orElse: () =>
+                      //     LocationModel(
+                      //   latitude: position.latitude,
+                      //   longitude: position.longitude,
+                      //   name: location.name,
+                      //   address: location.stoppageCode,
+                      //   stoppageCode: location.stoppageCode,
+                      //   id: location.id,
+                      //   radius: location.radius,
+                      //   ApprovedStatus: location.ApprovedStatus,
+                      //   SurveyStatus: location.SurveyStatus,
+                      //   shapeType: location.shapeType,
+                      // ),
+                      LocationModel(
+                        id: location.id,
+                        name: location.name,
+                        stoppageCategory: location.stoppageCategory,
+                        radius: location.radius,
+                        stoppageCode: location.stoppageCode,
+                        suffix: location.suffix,
+                        parentId: location.parentId,
+                        parentName: location.parentName,
                         latitude: position.latitude,
                         longitude: position.longitude,
-                        name: location.name,
-                        address: location.stoppageCode,
-                        stoppageCode: location.stoppageCode,
-                        id: location.id,
-                        radius: location.radius,
-                        ApprovedStatus: location.ApprovedStatus,
+                        address: location.address.isNotEmpty ? location.address : location.stoppageCode,
+                        districtRegion: location.districtRegion,
+                        districtCode: location.districtCode,
+                        stateCode: location.stateCode,
+                        towardsDirections: location.towardsDirections,
+                        nearbyLandmarks: location.nearbyLandmarks,
+                        stoppageDescription: location.stoppageDescription,
+                        bqsType: location.bqsType,
+                        noOfBqs: location.noOfBqs,
+                        alias: location.alias,
+                        newCode: location.newCode,
+                        wheelchairAccessible: location.wheelchairAccessible,
+                        stoppageStatus: location.stoppageStatus,
                         SurveyStatus: location.SurveyStatus,
+                        ApprovedStatus: location.ApprovedStatus,
                         shapeType: location.shapeType,
+                        shapeCoordinates: location.shapeCoordinates,
+                        images: location.images,
+                        planner: location.planner,
+                        distance: location.distance,
                       ),
+
                     );
                   } else {
-                    // Default for other modes
+                    // Default for Google or other modes
+                    // selectedLocation = LocationModel(
+                    //   latitude: position.latitude,
+                    //   longitude: position.longitude,
+                    //   name: "Unknown",
+                    //   address: "",
+                    //   stoppageCode: "",
+                    //   id: 0,
+                    //   radius: 0,
+                    //   ApprovedStatus: "",
+                    //   SurveyStatus: "",
+                    //   shapeType: "",
+                    // );
+
                     selectedLocation = LocationModel(
+                      id: 0,
+                      name: "Unknown",
+                      stoppageCategory: "Unknown",
+                      radius: 0.0,
+                      stoppageCode: "",
+                      suffix: "",
+                      parentId: 0,
+                      parentName: null,
                       latitude: position.latitude,
                       longitude: position.longitude,
-                      name: "Unknown",
                       address: "",
-                      stoppageCode: "",
-                      id: 0,
-                      radius: 0,
-                      ApprovedStatus: "",
+                      districtRegion: "",
+                      districtCode: "",
+                      stateCode: null,
+                      towardsDirections: "",
+                      nearbyLandmarks: "",
+                      stoppageDescription: null,
+                      bqsType: "",
+                      noOfBqs: 0,
+                      alias: "",
+                      newCode: "",
+                      wheelchairAccessible: "",
+                      stoppageStatus: "",
                       SurveyStatus: "",
+                      ApprovedStatus: "",
                       shapeType: "",
+                      shapeCoordinates: "",
+                      images: "",
+                      planner: null,
+                      distance: null,
                     );
                   }
-
+                  // Open bottom sheet based on searchMode
                   showModalBottomSheet(
                     context: context,
                     isScrollControlled: true,
@@ -712,69 +864,76 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                         top: Radius.circular(SizeConfig.adaptiveWidth(16)),
                       ),
                     ),
-                    builder: (sheetCtx) => MarkerEditinfoBottomSheet(
+                    builder: (sheetCtx) => vm.searchMode == 'database'
+                        ? MarkerEditinfoBottomSheet(
                       sheetContext: sheetCtx,
-                      locationModel: selectedLocation, // ✅ Pass the full object here
-                    ),
+                      locationModel: selectedLocation,
+                      // isEditMode: true,
+                    )
+                        : MarkerInfoBottomSheet(sheetContext: sheetCtx),
                   );
                 },
-
               );
             }),
           };
 
           return Stack(
             children: [
-              GoogleMap(
-                onMapCreated: (controller) {
-                  vm.onMapCreated(controller);
-                },
-                initialCameraPosition: CameraPosition(
-                  target: LatLng(location.latitude, location.longitude),
-                  zoom: 16,
-                ),
-                markers: allMarkers,
-                polygons: vm.polygons,
-                circles: vm.circles,
-                myLocationEnabled: true,
-              ),
+              Center(child: Text( "Stoppage Planner Service Temporarily Closed", style: TextStyle(
+            fontSize: 14,
+            color: Colors.black,
+            fontWeight: FontWeight.w400,
+          ),)),
+              ///----------------------Temporarily service closed--------------------------
+              // GoogleMap(
+              //   onMapCreated: (controller) {
+              //     vm.onMapCreated(controller);
+              //   },
+              //   initialCameraPosition: CameraPosition(
+              //     target: LatLng(location.latitude, location.longitude),
+              //     zoom: 16,
+              //   ),
+              //   markers: allMarkers,
+              //   polygons: vm.polygons,
+              //   circles: vm.circles,
+              //   myLocationEnabled: true,
+              // ),
 
-              // Location search bar
-              Positioned(
-                top: SizeConfig.adaptiveHeight(50),
-                left: SizeConfig.adaptiveWidth(10),
-                right: SizeConfig.adaptiveWidth(10),
-                child: LocationSearchBar(
-                  key: locationSearchBarKey,
-                  onLocationSelected: _onLocationSelected,
-                ),
-              ),
+              //Location search bar
+              // Positioned(
+              //   top: SizeConfig.adaptiveHeight(50),
+              //   left: SizeConfig.adaptiveWidth(10),
+              //   right: SizeConfig.adaptiveWidth(10),
+              //   child: LocationSearchBar(
+              //     key: locationSearchBarKey,
+              //     onLocationSelected: _onLocationSelected,
+              //   ),
+              // ),
 
-              // Street view button
-              Positioned(
-                top: SizeConfig.adaptiveHeight(120),
-                right: SizeConfig.adaptiveWidth(10),
-                child: FloatingActionButton(
-                  onPressed: () {
-                    LatLng? target = vm.currentLocation != null
-                        ? LatLng(vm.currentLocation!.latitude, vm.currentLocation!.longitude)
-                        : null;
+              //Street view button
+              // Positioned(
+              //   top: SizeConfig.adaptiveHeight(120),
+              //   right: SizeConfig.adaptiveWidth(10),
+              //   child: FloatingActionButton(
+              //     onPressed: () {
+              //       LatLng? target = vm.currentLocation != null
+              //           ? LatLng(vm.currentLocation!.latitude, vm.currentLocation!.longitude)
+              //           : null;
 
-                    if (target == null) return;
-
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => StreetViewScreen(
-                          latitude: target.latitude,
-                          longitude: target.longitude,
-                        ),
-                      ),
-                    );
-                  },
-                  child: const Icon(Icons.streetview_rounded),
-                ),
-              ),
+              //       if (target == null) return;
+              //       Navigator.push(
+              //         context,
+              //         MaterialPageRoute(
+              //           builder: (_) => StreetViewScreen(
+              //             latitude: target.latitude,
+              //             longitude: target.longitude,
+              //           ),
+              //         ),
+              //       );
+              //     },
+              //     child: const Icon(Icons.streetview_rounded),
+              //   ),
+              // ),
             ],
           );
         },

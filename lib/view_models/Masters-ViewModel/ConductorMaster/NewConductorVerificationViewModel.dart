@@ -73,7 +73,7 @@ class NewConductorVerificationViewModel with ChangeNotifier {
       print('Request Body: $requestBody');
 
       final response = await ApiService().postRequest<Map<String, dynamic>>(
-        'conductorOTPVerify.php',
+        'otpverify.php',
         body: requestBody,
 
         onSuccess: (data) => data,
@@ -161,7 +161,7 @@ class NewConductorVerificationViewModel with ChangeNotifier {
       print('before passing to api body data: $requestBody');
 
       final response = await ApiService().postRequest<Map<String, dynamic>>(
-        'conductorOTPVerify.php',
+        'otpverify.php',
 
         body: requestBody,
         // body: {
@@ -214,12 +214,22 @@ class NewConductorVerificationViewModel with ChangeNotifier {
     }
   }
 
+  // void _handleApiError(BuildContext context, dynamic error) {
+  //   if (error.toString().contains("409")) {
+  //     _showSnackBar(context, 'The mobile number or Aadhaar number is already registered.');
+  //   } else {
+  //     _showSnackBar(context, 'An error occurred: ${error.toString()}');
+  //   }
+  // }
+
+
   void _handleApiError(BuildContext context, dynamic error) {
-    if (error.toString().contains("409")) {
-      _showSnackBar(context, 'The mobile number or Aadhaar number is already registered.');
-    } else {
-      _showSnackBar(context, 'An error occurred: ${error.toString()}');
-    }
+    final message = error
+        .toString()
+        .replaceFirst('Exception:', '')
+        .trim();
+
+    _showSnackBar(context, message.isEmpty ? 'Something went wrong' : message);
   }
 
   void _setLoading(bool value) {

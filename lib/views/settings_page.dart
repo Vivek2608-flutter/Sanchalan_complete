@@ -20,9 +20,8 @@ class SettingsPage extends StatelessWidget {
             onTap: () {
               Navigator.push(
                 context,
-                // MaterialPageRoute(builder: (context) => SoftwareUpdatePage()),
-                MaterialPageRoute(builder: (context) => InAppUpdateScreen()),
-
+                MaterialPageRoute(builder: (context) => SoftwareUpdatePage()),
+                //MaterialPageRoute(builder: (context) => InAppUpdateScreen()),
               );
             },
           ),

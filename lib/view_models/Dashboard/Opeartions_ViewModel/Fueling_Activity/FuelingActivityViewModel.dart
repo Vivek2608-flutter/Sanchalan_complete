@@ -24,7 +24,7 @@ class FuelingActivityViewModel extends ChangeNotifier {
   List<FuelingBoothModel> fuelingBooths = [];
 
   Map<String, dynamic> vehicleDetails = {};
-// Controllers for text fields
+// Controllers for text fields.
   final TextEditingController transactionDateController = TextEditingController();
   final TextEditingController startSOCController = TextEditingController();
   final TextEditingController stopSOCController = TextEditingController();
@@ -39,7 +39,7 @@ class FuelingActivityViewModel extends ChangeNotifier {
   String? stopSOCError;
   String? quantityError;
   String? odometerError;
-
+  bool isSubmitting = false;
   DriverModel? selectedDriver;
   FuelingVendorModel? selectedVendor;
   FuelingBoothModel? selectedBooths;
@@ -248,7 +248,7 @@ class FuelingActivityViewModel extends ChangeNotifier {
         if (allowedExtensions.contains(extension)) {
           editedFile = result;
         } else {
-          print('❌ Unsupported file format: $extension');
+          print(' Unsupported file format: $extension');
           return;
         }
       } else {
@@ -304,7 +304,7 @@ class FuelingActivityViewModel extends ChangeNotifier {
   }
 
   ///Fetching Fuel vehicle data
-
+///==================== Fueling Activity api fuellist.php endpoint url==================
   Future<void> fetchVehicleData(String type) async {
     if (isLoading) return;
     isLoading = true;
@@ -316,7 +316,7 @@ class FuelingActivityViewModel extends ChangeNotifier {
       final response = await ApiService().getRequest(
         "fuellist.php",
         queryParams: {"type": type},
-        includeTokenInQuery: true,
+        includeTokenInQuery: false,
         onSuccess: (data) => data,
       );
 
@@ -381,7 +381,7 @@ class FuelingActivityViewModel extends ChangeNotifier {
           "vehicle_id": vehicleId,
           "type": "vehicle_driver_map",
         },
-        includeTokenInQuery: true,
+        includeTokenInQuery: false,
         onSuccess: (data) => data,
       );
 
@@ -431,7 +431,7 @@ class FuelingActivityViewModel extends ChangeNotifier {
     if (result != null) {
       return File(result.path); // 🔁 Convert XFile to File
     } else {
-      debugPrint("⚠️ Compression failed. Using original file.");
+      print("⚠️ Compression failed. Using original file.");
       return file;
     }
   }
@@ -440,7 +440,7 @@ class FuelingActivityViewModel extends ChangeNotifier {
     final token = await ApiService().getToken();
     if (token == null || token.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("❌ No token available. Please log in again.")),
+        const SnackBar(content: Text("No token available. Please log in again.")),
       );
       return;
     }
@@ -463,7 +463,7 @@ class FuelingActivityViewModel extends ChangeNotifier {
         stopTimeController.text.isEmpty ||
         electricityConsumedController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("⚠️ Please fill all required fields."), backgroundColor: Colors.red),
+        const SnackBar(content: Text(" Please fill all required fields."), backgroundColor: Colors.red),
       );
       return;
     }
@@ -475,22 +475,22 @@ class FuelingActivityViewModel extends ChangeNotifier {
     final double? quantity = double.tryParse(quantityText);
 
 
-    // Validate SOC
+    // Validate SOC.
     if (startSOC == null || startSOC < 0 || startSOC > 100) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("❌ Invalid start SOC (0-100%)"), backgroundColor: Colors.red),
+        const SnackBar(content: Text("Invalid start SOC (0-100%)"), backgroundColor: Colors.red),
       );
       return;
     }
     if (stopSOC == null || stopSOC < 0 || stopSOC > 100) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("❌ Invalid stop SOC (0-100%)"), backgroundColor: Colors.red),
+        const SnackBar(content: Text("Invalid stop SOC (0-100%)"), backgroundColor: Colors.red),
       );
       return;
     }
     if (stopSOC < startSOC) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("❌ Stop SOC cannot be greater than Start SOC"), backgroundColor: Colors.red),
+        const SnackBar(content: Text("Stop SOC cannot be greater than Start SOC"), backgroundColor: Colors.red),
       );
       return;
     }
@@ -498,7 +498,7 @@ class FuelingActivityViewModel extends ChangeNotifier {
     // Validate quantity
     if (quantity == null || quantity <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("❌ Enter a valid quantity"), backgroundColor: Colors.red),
+        const SnackBar(content: Text("Enter a valid quantity"), backgroundColor: Colors.red),
       );
       return;
     }
@@ -532,7 +532,6 @@ class FuelingActivityViewModel extends ChangeNotifier {
       barrierDismissible: false,
       builder: (_) => const Center(child: CircularProgressIndicator()),
     );
-
     try {
       Future<File> processXFile(XFile? xfile) async {
         if (xfile != null) {
@@ -546,20 +545,10 @@ class FuelingActivityViewModel extends ChangeNotifier {
         return await _compressFile(downloaded);
       }
 
-      // Attach and compress bill and receipt images
       if (upload_fueling_slip != null) {
         files.add(MapEntry('upload_fueling_slip', await processXFile(upload_fueling_slip)));
-        // } else if (billFile?.isNotEmpty == true) {
-        //   files.add(MapEntry('bill_photo', await processURLFile(billFile!)));
       }
 
-      // if (receiptFile != null) {
-      //   files.add(MapEntry('receipt_photo', await processXFile(receiptFile)));
-      // } else if (existingReceiptUrl?.isNotEmpty == true) {
-      //   files.add(MapEntry('receipt_photo', await processURLFile(existingReceiptUrl!)));
-      // }
-
-      // Filter allowed file types
       files = files.where((entry) {
         String ext = entry.value.path.split('.').last.toLowerCase();
         return allowedExtensions.contains(ext);
@@ -567,8 +556,11 @@ class FuelingActivityViewModel extends ChangeNotifier {
 
       for (var f in files) {
         final size = await f.value.length();
-        debugPrint("📂 ${f.key} - ${f.value.path} - ${(size / 1024).toStringAsFixed(2)} KB");
+        print("📂 ${f.key} - ${f.value.path} - ${(size / 1024).toStringAsFixed(2)} KB");
       }
+
+      // ✅ isSuccess flag
+      bool isSuccess = false;
 
       await ApiService().sendMultipartDataWithFiles(
         endpoint: 'fueling.php',
@@ -576,11 +568,11 @@ class FuelingActivityViewModel extends ChangeNotifier {
         requestBody: requestBody,
         files: files,
         onSuccess: (response) {
-          debugPrint("✅ Fueling activity submitted successfully.");
+          print("✅ Fueling activity submitted successfully.");
+          isSuccess = true; // ✅ sirf success pe true
         },
         onError: (error) {
-
-          // ❌ Handle API error
+          print("RAW ERROR: $error");
           String displayError;
           if (error.contains("Token is required")) {
             displayError = "Session expired. Please log in again.";
@@ -592,42 +584,141 @@ class FuelingActivityViewModel extends ChangeNotifier {
             displayError = "Only JPG, PNG, and PDF files are allowed.";
           } else if (error.contains("Upload directory is not writable.")) {
             displayError = "Server issue: Can't upload file at the moment.";
-          }
-          else if (error.contains("File upload failed.")) {
+          } else if (error.contains("File upload failed.")) {
             displayError = "Server issue: Can't upload file at the moment try again after sometime";
           } else if (error.contains("Database error")) {
             displayError = "Something went wrong while saving data.";
           } else if (error.contains("Invalid fueling type")) {
             displayError = "Fuel type is not supported.";
+          } else if (error.contains("Duplicate charging record")) {
+            displayError = "Duplicate entry! This charging record already exists for the same vehicle, date, dispenser and kWh.";
           } else {
             displayError = error;
           }
 
+          //  Error pe loader close + error message
+          Navigator.pop(context);
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text("❌Submission failed: $displayError"), backgroundColor: Colors.red),
+            SnackBar(content: Text("$displayError"), backgroundColor: Colors.red),
           );
-          // debugPrint("❌ Submission failed: $error");
-          // ScaffoldMessenger.of(context).showSnackBar(
-          //   SnackBar(content: Text("❌ Submission failed: $error"), backgroundColor: Colors.red),
-          // );
         },
       );
 
-      Navigator.pop(context); // close loader
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("✅ Fueling Activity Submitted Successfully!"), backgroundColor: Colors.green),
-      );
-
-      await Provider.of<FuelingActivityViewModel>(context, listen: false).performRefresh();
-      Navigator.pop(context, true); // pop with result
+      // ✅ Sirf success hone par aage badho
+      if (isSuccess) {
+        Navigator.pop(context); // close loader
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Fueling Activity Submitted Successfully!"), backgroundColor: Colors.green),
+        );
+        await Provider.of<FuelingActivityViewModel>(context, listen: false).performRefresh();
+        Navigator.pop(context, true);
+      }
 
     } catch (e) {
       Navigator.pop(context);
-      debugPrint("❌ Exception: $e");
+      print("Exception: $e");
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("❌ Error submitting fueling activity: $e"), backgroundColor: Colors.red),
+        SnackBar(content: Text("Error submitting fueling activity: $e"), backgroundColor: Colors.red),
       );
     }
+
+    // try {
+    //   Future<File> processXFile(XFile? xfile) async {
+    //     if (xfile != null) {
+    //       return await _compressFile(File(xfile.path));
+    //     }
+    //     throw Exception("No file found");
+    //   }
+    //
+    //   Future<File> processURLFile(String url) async {
+    //     File downloaded = await ApiService().downloadFile(url);
+    //     return await _compressFile(downloaded);
+    //   }
+    //
+    //   // Attach and compress bill and receipt images
+    //   if (upload_fueling_slip != null) {
+    //     files.add(MapEntry('upload_fueling_slip', await processXFile(upload_fueling_slip)));
+    //     // } else if (billFile?.isNotEmpty == true) {
+    //     //   files.add(MapEntry('bill_photo', await processURLFile(billFile!)));
+    //   }
+    //
+    //   // if (receiptFile != null) {
+    //   //   files.add(MapEntry('receipt_photo', await processXFile(receiptFile)));
+    //   // } else if (existingReceiptUrl?.isNotEmpty == true) {
+    //   //   files.add(MapEntry('receipt_photo', await processURLFile(existingReceiptUrl!)));
+    //   // }
+    //
+    //   // Filter allowed file types
+    //   files = files.where((entry) {
+    //     String ext = entry.value.path.split('.').last.toLowerCase();
+    //     return allowedExtensions.contains(ext);
+    //   }).toList();
+    //
+    //   for (var f in files) {
+    //     final size = await f.value.length();
+    //     debugPrint("📂 ${f.key} - ${f.value.path} - ${(size / 1024).toStringAsFixed(2)} KB");
+    //   }
+    //
+    //   //=========================Submits fueling log with slip photo (Multipart) Fueling api end point===================
+    //   await ApiService().sendMultipartDataWithFiles(
+    //     endpoint: 'fueling.php',
+    //     token: token,
+    //     requestBody: requestBody,
+    //     files: files,
+    //     onSuccess: (response) {
+    //       print("Fueling activity submitted successfully.");
+    //     },
+    //     onError: (error) {
+    //       // Handle API error
+    //       String displayError;
+    //       if (error.contains("Token is required")) {
+    //         displayError = "Session expired. Please log in again.";
+    //       } else if (error.contains("Invalid token or unauthorized access.")) {
+    //         displayError = "Unauthorized access. Please re-authenticate or Re-login.";
+    //       } else if (error.contains("Missing required fields")) {
+    //         displayError = "Required fields are missing. Please review the form.";
+    //       } else if (error.contains("Invalid file type")) {
+    //         displayError = "Only JPG, PNG, and PDF files are allowed.";
+    //       } else if (error.contains("Upload directory is not writable.")) {
+    //         displayError = "Server issue: Can't upload file at the moment.";
+    //       }
+    //       else if (error.contains("File upload failed.")) {
+    //         displayError = "Server issue: Can't upload file at the moment try again after sometime";
+    //       } else if (error.contains("Database error")) {
+    //         displayError = "Something went wrong while saving data.";
+    //       } else if (error.contains("Invalid fueling type")) {
+    //         displayError = "Fuel type is not supported.";
+    //       } else if (error.contains("Duplicate charging record")) {
+    //         displayError = "Duplicate entry! This charging record already exists for the same vehicle, date, dispenser and kWh.";
+    //       }else {
+    //         displayError = error;
+    //       }
+    //
+    //       ScaffoldMessenger.of(context).showSnackBar(
+    //         SnackBar(content: Text("Submission failed: $displayError"), backgroundColor: Colors.red),
+    //       );
+    //       // debugPrint("❌ Submission failed: $error");
+    //       // ScaffoldMessenger.of(context).showSnackBar(
+    //       //   SnackBar(content: Text("❌ Submission failed: $error"), backgroundColor: Colors.red),
+    //       // );
+    //     },
+    //   );
+    //
+    //   Navigator.pop(context); // close loader
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(content: Text("Fueling Activity Submitted Successfully!"), backgroundColor: Colors.green),
+    //   );
+    //
+    //   await Provider.of<FuelingActivityViewModel>(context, listen: false).performRefresh();
+    //   Navigator.pop(context, true); // pop with result
+    //
+    // } catch (e) {
+    //   Navigator.pop(context);
+    //   debugPrint(" Exception: $e");
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     SnackBar(content: Text(" Error submitting fueling activity: $e"), backgroundColor: Colors.red),
+    //   );
+    // }
   }
 
   void _clearListByType(String type) {

@@ -13,7 +13,7 @@ class SoftwareUpdatePage extends StatelessWidget {
       // backgroundColor: Colors.blueGrey.shade900,
       backgroundColor: Colors.blueGrey.shade900,
       appBar: AppBar(
-        automaticallyImplyLeading: false, // Disable default back button
+        automaticallyImplyLeading: false, // Disable default back button.
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new, color: Colors.white, size: SizeConfig.adaptiveSize(20)), // iOS-style back button
           onPressed: () => Navigator.pop(context),

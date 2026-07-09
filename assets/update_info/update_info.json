@@ -1,5 +1,5 @@
 {
-  "latestVersion": "10.1.5",
-  "bundleVersion": "168",
-  "releaseNotes": "Stoppage Planner Module\n\nIntroduced a new module allowing users to add and manage stoppages directly from the mobile application.\n\nUsers can now save stoppage details including name, coordinates, and metadata for planning purposes.\n\nSurvey Start from Mobile\n\nEnabled functionality to initiate surveys directly from the mobile app, streamlining the field survey workflow. •Added driver Memo in report section\n •Added Fleet Status Module •Added Add/Closed Penalty Module \n•Fueling vendor prefilled in fueling and image kept optional in infraction  \n• Added Spare Vehicle Module\n• Added Validations in Modules for smooth operation\n• Minor Bugs fixed\n• UI Fixed in Infraction Module - Incident view Details\n• Instant update start for faster access to new features\n• Improved loading indicators and smoother user interface\n• Fixed update notification delays and various minor bugs\n• Enhanced compatibility and stability for Android 23+ devices"
+  "latestVersion": "10.8.7",
+  "bundleVersion": "233",
+  "releaseNotes": "* Reset Password page created.\n *Signup Module created.\n• Minor Bugs fixed\n"
 }

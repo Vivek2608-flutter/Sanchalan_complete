@@ -131,6 +131,8 @@ class ConductorViewModel extends ChangeNotifier {
   //   }
   // }
 
+
+  ///=====================Conductors api end point url Fetches the Conductor Master list=======================
   Future<void> fetchConductors({bool isRefresh = false, String searchQuery = '', String searchBy = ''}) async {
     if (_isLoading || (!_hasMoreConductors && !isRefresh)) return;
 
@@ -144,7 +146,7 @@ class ConductorViewModel extends ChangeNotifier {
       final Map<String, dynamic> response = await _apiService.fetchItems<Map<String, dynamic>>(
         'conductor.php',
             (json) => json as Map<String, dynamic>,
-        includeTokenInQuery: true,
+        includeTokenInQuery: false,
       );
 
       if (response['conductors'] != null) {

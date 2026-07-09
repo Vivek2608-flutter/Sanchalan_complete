@@ -30,7 +30,7 @@ class _NewDriverVerificationFormState extends State<NewDriverVerificationForm> {
     final newDriverVerificationViewModel = Provider.of<NewDriverVerificationViewModel>(context);
 
     final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>;
-    final int driverId = args['driverId'];
+    // final int driverId = args['driverId'];
     final String mobile_no = args['mobile_no'];
     final String aadhaar_no = args['aadhaar_no'];
 
